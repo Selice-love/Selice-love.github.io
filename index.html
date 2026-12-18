@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f7f2">
+  <meta name="description" content="Selice 的个人作品集与 30 天学习手帐。">
+  <title>Selice 的小小星球 · 作品集</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f8f7f2;
+      --ink: #303b37;
+      --muted: #78827d;
+      --line: #e7e9e1;
+      --green: #668d79;
+      --green-pale: #e7efe8;
+      --peach: #f4e4d8;
+      --lavender: #eee9f5;
+      --yellow: #f5edcf;
+      --white: #fffefa;
+      --serif: Georgia, "Noto Serif SC", "Songti SC", serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 15px/1.75 "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+    .page { width: min(1050px, calc(100% - 48px)); margin: 0 auto; }
+    .topbar {
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .02em; }
+    .brand-mark {
+      width: 31px; height: 31px; display: grid; place-items: center;
+      border-radius: 11px; background: var(--green-pale); color: var(--green); font-size: 17px;
+    }
+    .topnav { display: flex; align-items: center; gap: 28px; color: var(--muted); font-size: 13px; }
+    .topnav a:hover, .text-link:hover { color: var(--green); }
+    .hero {
+      display: grid; grid-template-columns: 1fr 240px; gap: 60px; align-items: center;
+      padding: 82px 0 74px;
+    }
+    .eyebrow { color: var(--green); font-size: 12px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+    h1 { margin: 14px 0 16px; font: 400 clamp(36px, 5vw, 56px)/1.22 var(--serif); letter-spacing: -.04em; }
+    h1 span { color: var(--green); }
+    .intro { max-width: 570px; margin: 0; color: #68746e; font-size: 15px; }
+    .hero-actions { display: flex; align-items: center; gap: 22px; margin-top: 27px; font-size: 13px; }
+    .button {
+      display: inline-flex; align-items: center; gap: 8px; padding: 10px 17px;
+      border: 1px solid var(--green); border-radius: 999px; background: var(--green); color: white;
+      transition: transform .2s, background .2s;
+    }
+    .button:hover { transform: translateY(-2px); background: #527762; }
+    .text-link { color: var(--muted); border-bottom: 1px solid #cbd2cb; padding-bottom: 2px; }
+    .orbit {
+      position: relative; width: 204px; height: 204px; margin: 0 auto;
+      display: grid; place-items: center; border: 1px solid #dfe6dc; border-radius: 50%;
+      background: radial-gradient(circle at 50% 50%, #f7eed8 0 34%, transparent 35%);
+    }
+    .orbit::before, .orbit::after { content: ""; position: absolute; border: 1px dashed #d7dfd7; border-radius: 50%; }
+    .orbit::before { inset: 18px; }
+    .orbit::after { inset: -10px 36px; transform: rotate(38deg); }
+    .orbit-center { position: relative; z-index: 1; font-size: 58px; }
+    .orbit-spark { position: absolute; color: #d3a85e; font-size: 17px; }
+    .spark-one { top: 21px; right: 34px; }
+    .spark-two { bottom: 34px; left: 18px; color: #829b86; }
+    .section { padding: 31px 0 57px; border-top: 1px solid var(--line); }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 18px; margin-bottom: 23px; }
+    .section-kicker { color: var(--green); font-size: 11px; font-weight: 700; letter-spacing: .14em; }
+    h2 { margin: 3px 0 0; font: 400 28px/1.35 var(--serif); letter-spacing: -.025em; }
+    .section-note { margin: 0; color: var(--muted); font-size: 12px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
+    .filter {
+      cursor: pointer; border: 1px solid var(--line); border-radius: 99px; padding: 6px 13px;
+      background: transparent; color: var(--muted); font-size: 12px; transition: .2s;
+    }
+    .filter:hover, .filter[aria-pressed="true"] { border-color: var(--green); background: var(--green-pale); color: #466955; }
+    .project-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+    .project-card {
+      min-height: 204px; padding: 18px; display: flex; flex-direction: column; align-items: flex-start;
+      border: 1px solid var(--line); border-radius: 16px; background: var(--white);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .project-card:hover { transform: translateY(-3px); box-shadow: 0 10px 26px #344b3910; }
+    .project-card[hidden] { display: none; }
+    .card-top { width: 100%; display: flex; align-items: center; justify-content: space-between; }
+    .project-icon { width: 39px; height: 39px; display: grid; place-items: center; border-radius: 13px; font-size: 19px; }
+    .icon-green { background: var(--green-pale); }
+    .icon-peach { background: var(--peach); }
+    .icon-lavender { background: var(--lavender); }
+    .icon-yellow { background: var(--yellow); }
+    .card-arrow { color: #9aa39d; font-size: 18px; }
+    .project-card h3 { margin: 14px 0 5px; font-size: 15px; font-weight: 650; }
+    .project-card p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+    .card-tags { display: flex; gap: 7px; margin-top: auto; padding-top: 14px; }
+    .tag { color: #758078; font-size: 10px; }
+    .tag::before { content: "·"; padding-right: 6px; color: #a4b4a7; }
+    .journal { display: grid; grid-template-columns: .82fr 1.18fr; gap: 36px; align-items: start; }
+    .journal-aside { padding: 22px; border-radius: 17px; background: #edf1e9; }
+    .journal-aside h3 { margin: 0 0 9px; font: 400 20px/1.5 var(--serif); }
+    .journal-aside p { margin: 0; color: #66746a; font-size: 12px; }
+    .progress-label { display: flex; justify-content: space-between; margin: 20px 0 7px; color: #68766d; font-size: 11px; }
+    .progress { height: 5px; overflow: hidden; border-radius: 99px; background: #dce5da; }
+    .progress span { display: block; width: 10%; height: 100%; border-radius: inherit; background: var(--green); }
+    .journal-link { display: inline-block; margin-top: 17px; color: var(--green); font-size: 12px; }
+    .days-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 9px; }
+    .day {
+      min-height: 64px; display: flex; flex-direction: column; justify-content: center; align-items: center;
+      border: 1px solid var(--line); border-radius: 12px; background: var(--white); color: #738078;
+      font-size: 10px; transition: .2s;
+    }
+    .day strong { color: var(--ink); font-size: 13px; font-weight: 600; }
+    .day:hover, .day.is-sample { border-color: #b6c8b7; background: #f0f5ef; }
+    .day.is-sample strong { color: var(--green); }
+    .day-legend { margin: 11px 0 0; color: #929b94; font-size: 10px; text-align: right; }
+    .about-row { display: flex; align-items: center; justify-content: space-between; gap: 28px; }
+    .about-copy { max-width: 660px; color: #68746e; font-size: 13px; }
+    .about-copy p { margin: 0; }
+    .social-link { white-space: nowrap; color: var(--green); font-size: 12px; }
+    footer { display: flex; justify-content: space-between; gap: 16px; padding: 20px 0 30px; border-top: 1px solid var(--line); color: #929b94; font-size: 10px; }
+    .toast {
+      position: fixed; left: 50%; bottom: 26px; z-index: 5; transform: translate(-50%, 12px);
+      padding: 9px 16px; border-radius: 99px; background: #34443a; color: white; font-size: 12px;
+      opacity: 0; pointer-events: none; transition: .2s;
+    }
+    .toast.is-visible { transform: translate(-50%, 0); opacity: 1; }
+    @media (max-width: 720px) {
+      .page { width: min(100% - 34px, 540px); }
+      .topbar { height: 65px; }
+      .topnav { gap: 15px; font-size: 11px; }
+      .hero { grid-template-columns: 1fr; gap: 28px; padding: 58px 0 48px; }
+      .hero-copy { order: 1; }
+      .orbit { order: 0; width: 148px; height: 148px; }
+      .orbit-center { font-size: 43px; }
+      .section { padding: 27px 0 43px; }
+      .project-grid { grid-template-columns: repeat(2, 1fr); }
+      .project-card { min-height: 190px; padding: 15px; }
+      .journal { grid-template-columns: 1fr; gap: 17px; }
+      .days-grid { grid-template-columns: repeat(6, 1fr); }
+      .day { min-height: 56px; }
+      .about-row { align-items: flex-start; flex-direction: column; gap: 13px; }
+    }
+    @media (max-width: 420px) {
+      .topnav { gap: 10px; }
+      .topnav a { font-size: 10px; }
+      .project-grid { gap: 9px; }
+      .project-card { min-height: 198px; }
+      .days-grid { grid-template-columns: repeat(5, 1fr); }
+      .section-heading { align-items: flex-start; flex-direction: column; gap: 3px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="回到首页"><span class="brand-mark">✿</span><span>Selice 的小小星球</span></a>
+      <nav class="topnav" aria-label="主导航">
+        <a href="#works">作品集</a>
+        <a href="#journal">30 天手帐</a>
+        <a href="#about">关于我</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <div class="eyebrow">HELLO, THIS IS MY LITTLE SPACE</div>
+          <h1 id="hero-title">你好呀，欢迎来<br>我的<span>小小星球</span>逛逛。</h1>
+          <p class="intro">这里收藏着我做过的小作品、学到的新东西，还有每天一点点的好奇心。慢慢来，也会闪闪发光。</p>
+          <div class="hero-actions">
+            <a class="button" href="#works">看看我的作品 <span aria-hidden="true">↗</span></a>
+            <a class="text-link" href="#journal">正在记录第 01 / 30 天</a>
+          </div>
+        </div>
+        <div class="orbit" aria-hidden="true">
+          <span class="orbit-center">🌱</span><span class="orbit-spark spark-one">✦</span><span class="orbit-spark spark-two">✳</span>
+        </div>
+      </section>
+
+      <section class="section" id="works" aria-labelledby="works-title">
+        <div class="section-heading">
+          <div><div class="section-kicker">A FEW THINGS I MADE</div><h2 id="works-title">作品小抽屉</h2></div>
+          <p class="section-note">做过的练习、正在长大的点子，都放在这里。</p>
+        </div>
+        <div class="filters" role="group" aria-label="筛选作品类别">
+          <button class="filter" type="button" data-filter="all" aria-pressed="true">全部</button>
+          <button class="filter" type="button" data-filter="web" aria-pressed="false">网页设计</button>
+          <button class="filter" type="button" data-filter="creative" aria-pressed="false">创意练习</button>
+          <button class="filter" type="button" data-filter="notes" aria-pressed="false">学习笔记</button>
+        </div>
+        <div class="project-grid">
+          <a class="project-card" href="https://github.com/Selice-love" data-category="web">
+            <div class="card-top"><span class="project-icon icon-green">🪴</span><span class="card-arrow">↗</span></div>
+            <h3>我的个人主页</h3><p>用清爽的排版，收集最近做过的小项目和灵感。</p>
+            <div class="card-tags"><span class="tag">网页设计</span><span class="tag">HTML / CSS</span></div>
+          </a>
+          <a class="project-card" href="https://github.com/Selice-love" data-category="creative">
+            <div class="card-top"><span class="project-icon icon-peach">🍑</span><span class="card-arrow">↗</span></div>
+            <h3>一周灵感收集</h3><p>把散落在日常里的颜色、形状和小想法整理起来。</p>
+            <div class="card-tags"><span class="tag">创意练习</span><span class="tag">进行中</span></div>
+          </a>
+          <a class="project-card" href="https://github.com/Selice-love" data-category="notes">
+            <div class="card-top"><span class="project-icon icon-lavender">📖</span><span class="card-arrow">↗</span></div>
+            <h3>新手学习备忘录</h3><p>记下那些“啊，原来如此”的瞬间，方便以后翻看。</p>
+            <div class="card-tags"><span class="tag">学习笔记</span><span class="tag">持续更新</span></div>
+          </a>
+          <a class="project-card" href="https://github.com/Selice-love" data-category="web">
+            <div class="card-top"><span class="project-icon icon-yellow">☀️</span><span class="card-arrow">↗</span></div>
+            <h3>温柔待办清单</h3><p>一个给小目标留位置的轻量清单页面构想。</p>
+            <div class="card-tags"><span class="tag">网页设计</span><span class="tag">小练习</span></div>
+          </a>
+          <a class="project-card" href="https://github.com/Selice-love" data-category="creative">
+            <div class="card-top"><span class="project-icon icon-lavender">🫧</span><span class="card-arrow">↗</span></div>
+            <h3>配色实验室</h3><p>试着为不同心情，找到一组舒服又有趣的颜色。</p>
+            <div class="card-tags"><span class="tag">创意练习</span><span class="tag">视觉</span></div>
+          </a>
+          <a class="project-card" href="https://github.com/Selice-love" data-category="notes">
+            <div class="card-top"><span class="project-icon icon-green">✏️</span><span class="card-arrow">↗</span></div>
+            <h3>最近读到的好句子</h3><p>摘录一些值得停下来想一想的话和自己的小注释。</p>
+            <div class="card-tags"><span class="tag">学习笔记</span><span class="tag">随手记</span></div>
+          </a>
+        </div>
+      </section>
+
+      <section class="section" id="journal" aria-labelledby="journal-title">
+        <div class="section-heading">
+          <div><div class="section-kicker">A 30-DAY LITTLE ADVENTURE</div><h2 id="journal-title">30 天学习手帐</h2></div>
+          <p class="section-note">不用一下子变厉害，只要每天比昨天多知道一点点。</p>
+        </div>
+        <div class="journal">
+          <aside class="journal-aside">
+            <h3>给自己一个小小的约定 🌿</h3>
+            <p>连续 30 天，记录今天学到的事、遇到的小困难，或者一个新的发现。每一天都算数。</p>
+            <div class="progress-label"><span>手帐进度</span><span>第 01 / 30 天</span></div>
+            <div class="progress" aria-label="学习手帐进度：30 天中的第 1 天"><span></span></div>
+            <a class="journal-link" href="https://github.com/Selice-love?tab=repositories">去 GitHub 看学习记录 ↗</a>
+          </aside>
+          <div>
+            <div class="days-grid" aria-label="30 天学习记录">
+              <a class="day is-sample" href="https://github.com/Selice-love"><strong>01</strong><span>起步日</span></a>
+              <a class="day" href="https://github.com/Selice-love"><strong>02</strong><span>待记录</span></a>
+              <a class="day" href="https://github.com/Selice-love"><strong>03</strong><span>待记录</span></a>
+              <a class="day" href="https://github.com/Selice-love"><strong>04</strong><span>待记录</span></a>
+              <a class="day" href="https://github.com/Selice-love"><strong>05</strong><span>待记录</span></a>
+              <a class="day" href="https://github.com/Selice-love"><strong>06</strong><span>待记录</span></a>
+              <a class="day" href="https://github.com/Selice-love"><strong>07</strong><span>待记录</span></a>
+              <a class="day" href="https://github.com/Selice-love"><strong>08</strong><span>待记录</span></a>
+              <a class="day" href="https://github.com/Selice-love"><strong>09</strong><span>待记录</span></a>
+              <a class="day" href="https://github.com/Selice-love"><strong>10</strong><span>待记录</span></a>
+              <a class="day" href="https://github.com/Selice-love"><strong>11</strong><span>待记录</span></a>
+              <a class="day" href="https://github.com/Selice-love"><strong>12</strong><span>待记录</span></a>
+              <a class="day" href="https://github.com/Selice-love"><strong>13</strong><span>待记录</span></a>
+              <a class="day" href="https://github.com/Selice-love"><strong>14</strong><span>待记录</span></a>
+              <a class="day" href="https://github.com/Selice-love"><strong>15</strong><span>待记录</span></a>
+              <a class="day" href="https://github.com/Selice-love"><strong>16</strong><span>待记录</span></a>
+              <a class="day" href="https://github.com/Selice-love"><strong>17</strong><span>待记录</span></a>
+              <a class="day" href="https://github.com/Selice-love"><strong>18</strong><span>待记录</span></a>
+              <a class="day" href="https://github.com/Selice-love"><strong>19</strong><span>待记录</span></a>
+              <a class="day" href="https://github.com/Selice-love"><strong>20</strong><span>待记录</span></a>
+              <a class="day" href="https://github.com/Selice-love"><strong>21</strong><span>待记录</span></a>
+              <a class="day" href="https://github.com/Selice-love"><strong>22</strong><span>待记录</span></a>
+              <a class="day" href="https://github.com/Selice-love"><strong>23</strong><span>待记录</span></a>
+              <a class="day" href="https://github.com/Selice-love"><strong>24</strong><span>待记录</span></a>
+              <a class="day" href="https://github.com/Selice-love"><strong>25</strong><span>待记录</span></a>
+              <a class="day" href="https://github.com/Selice-love"><strong>26</strong><span>待记录</span></a>
+              <a class="day" href="https://github.com/Selice-love"><strong>27</strong><span>待记录</span></a>
+              <a class="day" href="https://github.com/Selice-love"><strong>28</strong><span>待记录</span></a>
+              <a class="day" href="https://github.com/Selice-love"><strong>29</strong><span>待记录</span></a>
+              <a class="day" href="https://github.com/Selice-love"><strong>30</strong><span>待记录</span></a>
+            </div>
+            <p class="day-legend">浅绿色的日期是已经开始的一天</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="about" aria-labelledby="about-title">
+        <div class="section-heading">
+          <div><div class="section-kicker">A LITTLE ABOUT ME</div><h2 id="about-title">关于这个小小星球</h2></div>
+        </div>
+        <div class="about-row">
+          <div class="about-copy"><p>嗨，我是 Selice。喜欢尝试新东西，也相信认真记录的小进步会慢慢长成很棒的作品。这里是我的个人角落，欢迎常来看看。</p></div>
+          <a class="social-link" href="https://github.com/Selice-love">在 GitHub 上找到我 ↗</a>
+        </div>
+      </section>
+    </main>
+    <footer><span>用一点点好奇心和很多很多耐心制作 ☁</span><span>© 2026 Selice</span></footer>
+  </div>
+  <div class="toast" role="status" aria-live="polite"></div>
+  <script>
+    const filterButtons = document.querySelectorAll(".filter");
+    const projects = document.querySelectorAll(".project-card");
+    filterButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const category = button.dataset.filter;
+        filterButtons.forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+        projects.forEach((project) => {
+          project.hidden = category !== "all" && project.dataset.category !== category;
+        });
+      });
+    });
+
+    const toast = document.querySelector(".toast");
+    document.querySelectorAll(".day").forEach((day) => {
+      day.addEventListener("click", (event) => {
+        event.preventDefault();
+        toast.textContent = `第 ${day.querySelector("strong").textContent} 天的记录，之后可以链接到你的学习笔记。`;
+        toast.classList.add("is-visible");
+        window.setTimeout(() => toast.classList.remove("is-visible"), 2400);
+      });
+    });
+  </script>
+</body>
+</html>
