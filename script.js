@@ -160,6 +160,8 @@ lightbox.addEventListener('keydown', event => {
 });
 
 initializeExhibition(works, categories, openLightbox);
+initializeCollections(works, categories, openLightbox);
+initializeReflections(works, categories, openLightbox);
 
 const featuredWorks = ['work-25', 'work-01', 'work-11', 'work-23'].map(id => works.find(work => work.id === id)).filter(Boolean);
 const featureList = document.querySelector('.featured-list');
@@ -206,33 +208,14 @@ document.querySelector('.feature-prev').addEventListener('click', () => selectFe
 document.querySelector('.feature-next').addEventListener('click', () => selectFeature(selectedFeature + 1));
 selectFeature(0);
 
-const calendar = document.querySelector('#calendar');
-for (let day = 1; day <= 31; day++) {
-  const dayText = String(day).padStart(2, '0');
-  const collection = works.filter(work => work.date === `12.${dayText}`);
-  const cell = document.createElement(collection.length ? 'button' : 'span');
-  cell.className = 'calendar-day';
-  cell.textContent = dayText;
-  if (collection.length) {
-    cell.type = 'button';
-    cell.classList.add('has-work');
-    cell.setAttribute('aria-label', `12 月 ${day} 日，${collection.length} 件作品`);
-    cell.addEventListener('click', () => openLightbox(collection[0], collection));
-  } else {
-    cell.setAttribute('aria-label', `12 月 ${day} 日，暂无日期记录`);
-  }
-  calendar.append(cell);
-}
-document.querySelector('#journal-count').textContent = String(works.length);
-
 const navLinks = [...document.querySelectorAll('.nav-link')];
-const pageSections = ['spotlight', 'works', 'journal', 'about'].map(id => document.getElementById(id)).filter(Boolean);
+const pageSections = ['spiral-gallery', 'free-stickers', 'journal', 'works', 'about'].map(id => document.getElementById(id)).filter(Boolean);
 let navFrame = 0;
 function updateNavigation() {
   const threshold = Math.max(130, window.innerHeight * .35);
   let active = '#top';
   pageSections.forEach(section => {
-    if (section.getBoundingClientRect().top <= threshold) active = section.id === 'spotlight' ? '#works' : `#${section.id}`;
+    if (section.getBoundingClientRect().top <= threshold) active = ['spiral-gallery', 'free-stickers'].includes(section.id) ? '#works' : `#${section.id}`;
   });
   if (window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 5) active = '#about';
   navLinks.forEach(link => {
@@ -256,7 +239,7 @@ if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-mot
       observer.unobserve(entry.target);
     });
   }, { rootMargin: '0px 0px -5% 0px', threshold: .06 });
-  document.querySelectorAll('.works .section-heading, .featured, .archive-panel, .journal-layout, .about').forEach(section => {
+  document.querySelectorAll('.works .section-heading, .featured, .archive-panel, .about').forEach(section => {
     if (section.getBoundingClientRect().top < window.innerHeight) return;
     section.classList.add('scroll-reveal');
     reveal.observe(section);

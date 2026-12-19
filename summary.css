@@ -1,0 +1,139 @@
+/* The homepage is one figure-eight ribbon with a compact masthead and a live
+   product caption, leaving the middle of the paper for the artwork itself. */
+.exhibition .orbit-viewport {
+  height: clamp(570px, calc(100svh - 152px), 740px);
+  border: 1px solid #d9c9d8;
+  border-radius: 14px;
+  background:
+    radial-gradient(ellipse at 50% 45%, #eee3f1ad, #f6eee31d 59%, transparent 75%),
+    linear-gradient(125deg, #fbf7f0a0, #f0e4ed40 58%, #fcf5e7a0);
+  box-shadow: inset 0 0 75px #e7d6c633;
+}
+
+.exhibition .orbit-track {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  transform: none;
+  z-index: 0;
+}
+.exhibition .orbit-track-inner { display: none; }
+.ribbon-guide { display: block; width: 100%; height: 100%; overflow: visible; }
+.ribbon-guide-band, .ribbon-guide-line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.ribbon-guide-band { stroke: #cbb5d9; stroke-width: 23px; opacity: .21; }
+.ribbon-guide-line { stroke: #9b86b0; stroke-width: 1px; stroke-dasharray: 4 6; opacity: .64; }
+
+.exhibition .orbit-center {
+  top: 20px;
+  left: 50%;
+  width: max-content;
+  max-width: 91%;
+  transform: translateX(-50%);
+  z-index: 105;
+}
+.exhibition .orbit-kicker { margin-bottom: 4px; font-size: 9px; }
+.exhibition .orbit-center h1 > .kinetic-word {
+  font-size: clamp(48px, 6.2vw, 76px);
+  line-height: .84;
+  transform: none;
+}
+.exhibition .orbit-center h1 > .kinetic-caption {
+  margin-top: 7px;
+  font-size: clamp(14px, 1.8vw, 23px);
+  letter-spacing: -.045em;
+}
+.exhibition .orbit-intro {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin: 7px 0 0;
+  font-size: 11px;
+}
+.exhibition .orbit-intro-divider { display: inline; }
+.exhibition .orbit-center-note { display: none; }
+
+.orbit-product {
+  position: absolute;
+  z-index: 105;
+  left: 50%;
+  bottom: 16px;
+  width: min(84%, 710px);
+  min-height: 58px;
+  transform: translateX(-50%);
+  text-align: center;
+  color: var(--purple-dark);
+  pointer-events: none;
+}
+.orbit-product-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 0 0 5px;
+  font-size: 11px;
+  letter-spacing: .13em;
+  font-weight: 600;
+  color: #79698e;
+}
+.orbit-product-meta::before,
+.orbit-product-meta::after { content: ""; width: 27px; height: 1px; background: #b3a0c0; opacity: .65; }
+.orbit-product-name {
+  margin: 0;
+  font: 650 clamp(21px, 2.65vw, 37px)/1.13 var(--serif);
+  letter-spacing: -.055em;
+  overflow-wrap: anywhere;
+  text-shadow: 0 2px #fffaf3b3;
+}
+
+.exhibition .orbit-card.is-front .orbit-print {
+  border-color: #a58eca;
+  box-shadow: 0 33px 84px #67548f44;
+}
+.exhibition .orbit-viewport.is-intro .orbit-card { pointer-events: none; }
+.exhibition .orbit-viewport.is-intro .orbit-center { z-index: 105; }
+.exhibition .orbit-viewport.is-intro .orbit-product { z-index: 105; }
+
+@media (max-width: 760px) {
+  .exhibition .orbit-viewport {
+    height: clamp(520px, calc(100svh - 145px), 620px);
+    border-radius: 10px;
+  }
+  .exhibition .orbit-center { top: 14px; max-width: 93%; }
+  .exhibition .orbit-kicker { margin-bottom: 5px; }
+  .exhibition .orbit-center h1 > .kinetic-word { font-size: clamp(43px, 12.2vw, 64px); }
+  .exhibition .orbit-center h1 > .kinetic-caption { font-size: 14px; margin-top: 6px; }
+  .exhibition .orbit-intro { font-size: 10px; line-height: 1.3; margin-top: 6px; }
+  .ribbon-guide-band { stroke-width: 15px; }
+  .orbit-product { bottom: 14px; min-height: 50px; width: 91%; }
+  .orbit-product-meta { font-size: 9px; margin-bottom: 4px; gap: 8px; }
+  .orbit-product-meta::before, .orbit-product-meta::after { width: 16px; }
+  .orbit-product-name { font-size: clamp(19px, 5.8vw, 25px); }
+}
+@media (max-width: 365px) {
+  .exhibition .orbit-center h1 > .kinetic-word { font-size: 43px; }
+  .orbit-product-name { font-size: 19px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .exhibition .orbit-center { transform: translateX(-50%); }
+  .exhibition .orbit-center h1 > .kinetic-word { transform: none; }
+}
+
+.orbit-flight-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  padding: calc(5px * var(--flight-scale, 1));
+  border: calc(1px * var(--flight-scale, 1)) solid #ddd8d0;
+  border-radius: calc(2px * var(--flight-scale, 1));
+  background: #fffefa;
+  box-shadow: 0 18px 40px #5a46632d;
+  transform-origin: center;
+  pointer-events: none;
+}
+.orbit-flight-card img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }

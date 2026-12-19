@@ -4,6 +4,8 @@ function initializeExhibition(works, categories, openLightbox) {
   const viewport = document.querySelector('#orbit-viewport');
   const stage = document.querySelector('#orbit-stage');
   const detail = document.querySelector('#orbit-detail');
+  const productName = document.querySelector('#orbit-product-name');
+  const productMeta = document.querySelector('#orbit-product-meta');
   const playButton = document.querySelector('.orbit-play');
   const playIcon = playButton.firstElementChild;
   const playLabel = playButton.lastElementChild;
@@ -23,20 +25,22 @@ function initializeExhibition(works, categories, openLightbox) {
   let pathLength = 0;
   let radiusX = 0;
   let radiusY = 0;
-  let inclination = 0;
+  let ribbonCenterY = 0;
+  let previousProductId = null;
   let phase = 0;
   let playing = !reducedMotion.matches;
   let autoReady = false;
   let introActive = false;
   let introAnimations = [];
+  let introFlyers = [];
   let introRun = 0;
+  let introLabelFrame = 0;
   let layoutWidth = 0;
   let layoutHeight = 0;
   let baseCardWidth = 0;
   let hoverCard = null;
   let focusCard = null;
   let focusViewport = false;
-  let hoverViewport = false;
   let inView = true;
   let drag = null;
   let suppressClick = false;
@@ -44,7 +48,7 @@ function initializeExhibition(works, categories, openLightbox) {
   let animation = null;
   let frameRequest = 0;
   let previousTime = 0;
-  const autoSpeed = .000013;
+  const autoSpeed = .000030;
 
   document.querySelector('#orbit-work-count').textContent = String(count);
   if (!count) return;
@@ -57,9 +61,28 @@ function initializeExhibition(works, categories, openLightbox) {
     return `${work.title} · ${categories[work.category]}`;
   }
 
+  function showProduct(work) {
+    if (!work || previousProductId === work.id) return;
+    previousProductId = work.id;
+    detail.textContent = describe(work);
+    if (productName) {
+      productName.textContent = work.title;
+      if (!reducedMotion.matches && typeof productName.animate === 'function') {
+        productName.getAnimations().forEach(effect => effect.cancel());
+        productName.animate([
+          { opacity: .2, transform: 'translateY(7px)' },
+          { opacity: 1, transform: 'translateY(0)' }
+        ], { duration: 210, easing: 'ease-out' });
+      }
+    }
+    if (productMeta) {
+      const number = String(ringWorks.indexOf(work) + 1).padStart(2, '0');
+      productMeta.textContent = `${number} / ${count} · ${categories[work.category]}`;
+    }
+  }
+
   function updateDetail() {
-    const work = hoverCard || focusCard || ringWorks[frontIndex];
-    if (work) detail.textContent = describe(work);
+    if (!introActive) showProduct(hoverCard || focusCard || ringWorks[frontIndex]);
   }
 
   ringWorks.forEach((work, index) => {
@@ -75,7 +98,7 @@ function initializeExhibition(works, categories, openLightbox) {
     const print = document.createElement('span');
     print.className = 'orbit-print';
     const image = document.createElement('img');
-    image.src = work.wallThumb || work.thumb || work.src;
+    image.src = work.thumb || work.wallThumb || work.src;
     image.alt = work.alt;
     image.draggable = false;
     image.decoding = 'async';
@@ -93,7 +116,7 @@ function initializeExhibition(works, categories, openLightbox) {
     flipper.append(print, back);
     card.append(flipper);
     card.addEventListener('pointerenter', event => {
-      if (event.pointerType !== 'mouse' || drag) return;
+      if (event.pointerType !== 'mouse' || drag || introActive) return;
       hoverCard = work;
       prepareHoverPose(card, index);
       updateDetail();
@@ -101,10 +124,12 @@ function initializeExhibition(works, categories, openLightbox) {
     card.addEventListener('pointerleave', () => {
       if (hoverCard === work) hoverCard = null;
       updateDetail();
+      wake();
     });
     card.addEventListener('focus', () => {
-      focusCard = work;
       if (card.matches(':focus-visible')) {
+        focusCard = work;
+        hoverCard = null;
         finishEntrance();
         centerWork(index, false);
         prepareHoverPose(card, index);
@@ -125,7 +150,34 @@ function initializeExhibition(works, categories, openLightbox) {
     cards.push(card);
   });
 
-  // Evenly spaced points along an ellipse keep cards from crowding its sides.
+  // A lemniscate curve forms the continuous figure-eight ribbon. The arc-length
+  // table keeps the cards evenly spaced even where the curve changes speed.
+  function pointAtAngle(angle) {
+    return { x: radiusX * Math.sin(angle), y: ribbonCenterY + radiusY * Math.sin(angle * 2) };
+  }
+
+  function drawGuide() {
+    const guide = viewport.querySelector('.orbit-track');
+    if (!guide) return;
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', `0 0 ${layoutWidth} ${layoutHeight}`);
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    svg.classList.add('ribbon-guide');
+    const coordinates = path.map((entry, index) => {
+      const point = pointAtAngle(entry.angle);
+      return `${index === 0 ? 'M' : 'L'}${(point.x + layoutWidth / 2).toFixed(2)},${(point.y + layoutHeight / 2).toFixed(2)}`;
+    }).join(' ');
+    ['ribbon-guide-band', 'ribbon-guide-line'].forEach(className => {
+      const stroke = document.createElementNS(ns, 'path');
+      stroke.setAttribute('d', `${coordinates}Z`);
+      stroke.setAttribute('class', className);
+      svg.append(stroke);
+    });
+    guide.replaceChildren(svg);
+  }
+
   function buildPath() {
     const width = viewport.clientWidth;
     const height = viewport.clientHeight;
@@ -133,28 +185,25 @@ function initializeExhibition(works, categories, openLightbox) {
     if (introActive) finishEntrance();
     layoutWidth = width;
     layoutHeight = height;
-    const cardWidth = Math.max(86, Math.min(155, width * .13));
-    baseCardWidth = cardWidth;
-    radiusX = Math.max(65, width / 2 - cardWidth * .63 - 13);
-    radiusY = Math.max(100, height / 2 - cardWidth * .68 - 14);
-    inclination = width > 700 ? -.11 : -.025;
-    viewport.style.setProperty('--orbit-width', `${radiusX * 2}px`);
-    viewport.style.setProperty('--orbit-height', `${radiusY * 2}px`);
-    viewport.style.setProperty('--orbit-inclination', `${inclination}rad`);
-    viewport.style.setProperty('--orbit-card-width', `${cardWidth}px`);
+    const small = width < 600;
+    baseCardWidth = Math.max(60, Math.min(small ? 82 : 153, width * .155));
+    radiusX = Math.max(42, width / 2 - baseCardWidth * .64 - 13);
+    // The top title and bottom live name have dedicated space outside the ribbon.
+    const textReserve = small ? 194 : 202;
+    ribbonCenterY = small ? 8 : 14;
+    radiusY = Math.max(40, Math.min(height * .265, (height - textReserve - baseCardWidth * 1.17) / 2));
+    viewport.style.setProperty('--orbit-card-width', `${baseCardWidth}px`);
     path = [{ angle: 0, distance: 0 }];
     pathLength = 0;
-    let previousX = 0;
-    let previousY = radiusY;
-    for (let point = 1; point <= 360; point++) {
-      const angle = point / 360 * Math.PI * 2;
-      const x = radiusX * Math.sin(angle);
-      const y = radiusY * Math.cos(angle);
-      pathLength += Math.hypot(x - previousX, y - previousY);
+    let previous = pointAtAngle(0);
+    for (let point = 1; point <= 480; point++) {
+      const angle = point / 480 * Math.PI * 2;
+      const position = pointAtAngle(angle);
+      pathLength += Math.hypot(position.x - previous.x, position.y - previous.y);
       path.push({ angle, distance: pathLength });
-      previousX = x;
-      previousY = y;
+      previous = position;
     }
+    drawGuide();
     render();
   }
 
@@ -175,24 +224,22 @@ function initializeExhibition(works, categories, openLightbox) {
 
   function render() {
     if (!pathLength) return;
-    const cosine = Math.cos(inclination);
-    const sine = Math.sin(inclination);
     let nearest = 0;
     let closestDepth = -1;
     cards.forEach((card, index) => {
       const angle = angleAt(phase + index / count);
       const depth = (Math.cos(angle) + 1) / 2;
-      const ellipseX = radiusX * Math.sin(angle);
-      const ellipseY = radiusY * Math.cos(angle);
-      const x = ellipseX * cosine - ellipseY * sine;
-      const y = ellipseX * sine + ellipseY * cosine;
-      const scale = .67 + depth * .45;
-      const yaw = Math.sin(angle) * -23;
-      const roll = Math.sin(angle) * -7 + (index % 3 - 1) * 1.5;
-      poses[index] = { x, y, scale, yaw, roll };
+      const { x, y } = pointAtAngle(angle);
+      // The crossing is a genuine front/back layer. Work nearest angle zero
+      // occupies the foreground and supplies the title shown under the ribbon.
+      const scale = .61 + depth * .56;
+      const yaw = Math.sin(angle) * -26;
+      const roll = Math.sin(angle * 2) * -8 + (index % 3 - 1) * 1.4;
+      const zIndex = Math.round(depth * 80) + 10;
+      poses[index] = { x, y, scale, yaw, roll, zIndex };
       card.style.transform = flightTransform(x, y, scale, 0, yaw, roll);
-      card.style.zIndex = String(Math.round(depth * 80) + 10);
-      card.style.setProperty('--depth-opacity', String(.82 + depth * .18));
+      card.style.zIndex = String(zIndex);
+      card.style.setProperty('--depth-opacity', String(.78 + depth * .22));
       if (hoverCard === ringWorks[index] || focusCard === ringWorks[index]) prepareHoverPose(card, index);
       if (depth > closestDepth) {
         closestDepth = depth;
@@ -204,8 +251,8 @@ function initializeExhibition(works, categories, openLightbox) {
       frontIndex = nearest;
       cards[frontIndex].classList.add('is-front');
       viewport.dataset.frontWork = ringWorks[frontIndex].id;
-      updateDetail();
     }
+    updateDetail();
   }
 
   // The card stays in its original orbit position while its faces flip and enlarge.
@@ -215,7 +262,7 @@ function initializeExhibition(works, categories, openLightbox) {
     if (!pose) return;
     const work = ringWorks[index];
     const portrait = card.classList.contains('orbit-card-portrait');
-    const hoverScale = Math.min(2.15, 1.68 / pose.scale);
+    const hoverScale = Math.min(2.35, 1.83 / pose.scale);
     const finalScale = pose.scale * hoverScale;
     const halfWidth = baseCardWidth * (portrait ? .67 : 1) * finalScale / 2;
     const halfHeight = baseCardWidth * (portrait ? .99 : .75) * finalScale / 2;
@@ -246,14 +293,20 @@ function initializeExhibition(works, categories, openLightbox) {
     if (!introActive) return;
     introActive = false;
     introRun++;
+    cancelAnimationFrame(introLabelFrame);
+    introLabelFrame = 0;
     introAnimations.forEach(effect => effect.cancel());
     introAnimations = [];
+    introFlyers.forEach(flyer => flyer.remove());
+    introFlyers = [];
+    cards.forEach(card => card.style.removeProperty('visibility'));
     viewport.classList.remove('is-intro');
     replayButton.setAttribute('aria-label', '重播入场动画');
     replayIcon.textContent = '↻';
     replayLabel.textContent = '重播';
     autoReady = true;
     render();
+    updateDetail();
     wake();
   }
 
@@ -274,60 +327,74 @@ function initializeExhibition(works, categories, openLightbox) {
     replayButton.setAttribute('aria-label', '跳过入场动画');
     replayIcon.textContent = '»';
     replayLabel.textContent = '跳过';
-    const width = viewport.clientWidth;
-    const height = viewport.clientHeight;
+    // Every study is presented face-forward near the viewer before receding into
+    // its own curve position. The regular delay makes the 21 arrivals legible.
+    const stagger = 255;
+    const nearScale = Math.min(3.6, layoutWidth * .69 / baseCardWidth, layoutHeight * .63 / baseCardWidth);
     cards.forEach((card, index) => {
       const pose = poses[index];
       const sign = index % 2 === 0 ? 1 : -1;
-      const angle = Math.atan2(pose.y / radiusY, pose.x / radiusX) + sign * 2.2;
-      const startX = Math.cos(angle) * width * .76;
-      const startY = Math.sin(angle) * height * .73;
-      const curl = Math.sin(index * 2.4) * Math.min(105, width * .17);
-      const offsetX = startX * .19 - sign * curl;
-      const offsetY = startY * .21 + sign * 55;
-      const bendX = pose.x * .58 + sign * Math.min(width * .125, 105);
-      const bendY = pose.y * .58 - sign * Math.min(height * .22, 105);
-      const overshootX = pose.x * 1.045;
-      const overshootY = pose.y * 1.045;
-      const spin = sign * 360;
-      card.style.zIndex = String(30 + index);
-      const effect = card.animate([
-        { offset: 0, opacity: 0, transform: flightTransform(startX, startY, .46, 72 * sign, -170 * sign, 88 * sign), easing: 'cubic-bezier(.16,.58,.3,1)' },
-        { offset: .19, opacity: 1, transform: flightTransform(startX * .47, startY * .39, .94, -22 * sign, -25 * sign, 45 * sign), easing: 'cubic-bezier(.3,.1,.65,1)' },
-        { offset: .43, opacity: 1, transform: flightTransform(offsetX, offsetY, 1.23, 18 * sign, 145 * sign, -32 * sign), easing: 'cubic-bezier(.28,.22,.48,1)' },
-        { offset: .67, opacity: 1, transform: flightTransform(bendX, bendY, pose.scale * .95, -15 * sign, spin - 38 * sign, 16 * sign), easing: 'cubic-bezier(.17,.67,.22,1)' },
-        { offset: .87, opacity: 1, transform: flightTransform(overshootX, overshootY, pose.scale * 1.075, 4 * sign, spin + pose.yaw + 7 * sign, pose.roll - 3 * sign), easing: 'ease-out' },
-        { offset: 1, opacity: 1, transform: flightTransform(pose.x, pose.y, pose.scale, 0, spin + pose.yaw, pose.roll) }
-      ], { duration: 3300 + (index % 4) * 75, delay: index * 50, fill: 'both' });
+      const foreground = 150 + index;
+      const duration = 820 + (index % 3) * 45;
+      // A near-size paper copy remains sharp at the foreground scale, then hands
+      // off to the interactive card at the identical resting pose.
+      const flyer = document.createElement('div');
+      flyer.className = 'orbit-flight-card';
+      flyer.setAttribute('aria-hidden', 'true');
+      flyer.style.width = `${card.offsetWidth * nearScale}px`;
+      flyer.style.height = `${card.offsetHeight * nearScale}px`;
+      flyer.style.setProperty('--flight-scale', String(nearScale));
+      const picture = card.querySelector('img').cloneNode(false);
+      picture.alt = '';
+      flyer.append(picture);
+      card.style.visibility = 'hidden';
+      stage.append(flyer);
+      introFlyers.push(flyer);
+      const effect = flyer.animate([
+        { offset: 0, opacity: 0, zIndex: String(foreground), transform: flightTransform(-25 * sign, 10, 1.24, -12, 18 * sign, -5 * sign), easing: 'cubic-bezier(.18,.65,.22,1)' },
+        { offset: .19, opacity: 1, zIndex: String(foreground), transform: flightTransform(0, 0, 1, 0, 0, 0), easing: 'cubic-bezier(.25,.6,.3,1)' },
+        { offset: .38, opacity: 1, zIndex: String(foreground), transform: flightTransform(pose.x * .18, pose.y * .12 - 14, .73, 15 * sign, 24 * sign, 4 * sign), easing: 'cubic-bezier(.15,.6,.22,1)' },
+        { offset: .75, opacity: 1, zIndex: String(foreground), transform: flightTransform(pose.x * .94, pose.y * .91, pose.scale * 1.12 / nearScale, -7 * sign, pose.yaw - 8 * sign, pose.roll), easing: 'ease-out' },
+        { offset: 1, opacity: 1, zIndex: String(pose.zIndex), transform: flightTransform(pose.x, pose.y, pose.scale / nearScale, 0, pose.yaw, pose.roll) }
+      ], { duration, delay: index * stagger, fill: 'both' });
       introAnimations.push(effect);
+      effect.finished.then(() => {
+        if (run !== introRun || !introActive) return;
+        card.style.removeProperty('visibility');
+        flyer.remove();
+      }, () => {});
     });
     const title = viewport.querySelector('.orbit-center');
     introAnimations.push(title.animate([
-      { opacity: 0, transform: 'translate(-50%, -42%) scale(.91)' },
-      { opacity: 1, transform: 'translate(-50%, -50%) scale(1)' }
-    ], { duration: 1200, delay: 1350, easing: 'cubic-bezier(.18,.68,.25,1)', fill: 'both' }));
+      { opacity: .2, transform: 'translateX(-50%) translateY(-12px)' },
+      { opacity: 1, transform: 'translateX(-50%) translateY(0)' }
+    ], { duration: 600, easing: 'cubic-bezier(.18,.68,.25,1)', fill: 'both' }));
     title.querySelectorAll('.kinetic-word > span').forEach((letter, index) => {
       introAnimations.push(letter.animate([
-        { opacity: 0, transform: 'translateY(48px) rotateX(-85deg) rotateZ(-8deg) scale(.78)' },
-        { opacity: 1, transform: 'translateY(-4px) rotateX(9deg) rotateZ(1deg) scale(1.03)', offset: .76 },
-        { opacity: 1, transform: 'translateY(0) rotateX(0deg) rotateZ(0deg) scale(1)' }
-      ], { duration: 750, delay: 1470 + index * 75, easing: 'cubic-bezier(.16,.74,.24,1)', fill: 'both' }));
+        { opacity: 0, transform: 'translateY(22px) rotateX(-55deg)' },
+        { opacity: 1, transform: 'translateY(0) rotateX(0deg)' }
+      ], { duration: 520, delay: 90 + index * 55, easing: 'cubic-bezier(.16,.74,.24,1)', fill: 'both' }));
     });
-    const caption = title.querySelector('.kinetic-caption');
-    introAnimations.push(caption.animate([
-      { opacity: 0, transform: 'translateY(18px)', clipPath: 'inset(0 0 100% 0)' },
-      { opacity: 1, transform: 'translateY(0)', clipPath: 'inset(0 0 0 0)' }
-    ], { duration: 750, delay: 2070, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'both' }));
     viewport.querySelectorAll('.orbit-track').forEach(track => {
-      introAnimations.push(track.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1250, delay: 2550, easing: 'ease-out', fill: 'both' }));
+      introAnimations.push(track.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 850, delay: 600, easing: 'ease-out', fill: 'both' }));
     });
+    showProduct(ringWorks[0]);
+    const clock = introAnimations[count - 1];
+    function syncEntranceName() {
+      if (run !== introRun || !introActive) return;
+      const elapsed = Number(clock.currentTime) || 0;
+      const current = Math.min(count - 1, Math.max(0, Math.floor(elapsed / stagger)));
+      showProduct(ringWorks[current]);
+      introLabelFrame = requestAnimationFrame(syncEntranceName);
+    }
+    introLabelFrame = requestAnimationFrame(syncEntranceName);
     Promise.allSettled(introAnimations.map(effect => effect.finished)).then(() => {
       if (run === introRun) finishEntrance();
     });
   }
 
   function canAutoRotate() {
-    return playing && autoReady && inView && !document.hidden && !hoverViewport && !focusViewport && !drag;
+    return playing && autoReady && inView && !document.hidden && !hoverCard && !focusViewport && !drag;
   }
 
   function frame(time) {
@@ -382,6 +449,8 @@ function initializeExhibition(works, categories, openLightbox) {
 
   function step(direction) {
     finishEntrance();
+    hoverCard = null;
+    focusCard = null;
     setPlaying(false);
     const from = animation ? animation.to : phase;
     rotateTo((Math.round(from * count) + direction) / count);
@@ -398,20 +467,16 @@ function initializeExhibition(works, categories, openLightbox) {
     else startEntrance(true);
   });
 
-  viewport.addEventListener('focusin', () => { focusViewport = true; });
+  viewport.addEventListener('focusin', event => { focusViewport = event.target.matches(':focus-visible'); });
   viewport.addEventListener('focusout', event => {
     if (!viewport.contains(event.relatedTarget)) {
       focusViewport = false;
       wake();
     }
   });
-  viewport.addEventListener('pointerenter', event => {
-    if (event.pointerType === 'mouse') hoverViewport = true;
-  });
   viewport.addEventListener('pointerleave', () => {
     viewport.style.setProperty('--studio-shift-x', '0px');
     viewport.style.setProperty('--studio-shift-y', '0px');
-    hoverViewport = false;
     hoverCard = null;
     updateDetail();
     wake();
@@ -440,6 +505,7 @@ function initializeExhibition(works, categories, openLightbox) {
       viewport.classList.add('is-dragging');
       viewport.setPointerCapture(event.pointerId);
       hoverCard = null;
+      focusCard = null;
     }
     if (drag.moved) {
       const factor = 1 / Math.max(470, viewport.clientWidth * 1.25);
@@ -472,9 +538,30 @@ function initializeExhibition(works, categories, openLightbox) {
     event.preventDefault();
     event.stopPropagation();
   }, true);
+  viewport.addEventListener('wheel', event => {
+    if (event.ctrlKey || drag) return;
+    const horizontal = event.shiftKey || Math.abs(event.deltaX) > Math.abs(event.deltaY);
+    const delta = horizontal ? (event.deltaX || event.deltaY) : event.deltaY;
+    if (!delta || (reducedMotion.matches && !horizontal)) return;
+    // Vertical wheel events still scroll the page normally. Horizontal/shift
+    // wheel is an explicit gesture for exploring the ribbon itself.
+    if (horizontal) event.preventDefault();
+    finishEntrance();
+    if (horizontal) setPlaying(false);
+    animation = null;
+    hoverCard = null;
+    focusCard = null;
+    const units = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? layoutHeight : 1;
+    phase -= delta * units / Math.max(560, layoutWidth * 1.7);
+    render();
+    updateDetail();
+    wake();
+  }, { passive: false });
   viewport.addEventListener('keydown', event => {
-    if (event.key === 'ArrowLeft') step(1);
-    else if (event.key === 'ArrowRight') step(-1);
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      if (event.target !== viewport) viewport.focus({ preventScroll: true });
+      step(event.key === 'ArrowLeft' ? 1 : -1);
+    }
     else if (event.target === viewport && event.key === ' ') {
       finishEntrance();
       setPlaying(!playing);
