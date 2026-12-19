@@ -18,11 +18,13 @@ body::before {
     radial-gradient(circle at 11% 17%, #fffdf2 0 1px, transparent 1.8px),
     radial-gradient(circle at 74% 28%, #d9c4ff 0 1px, transparent 2px),
     radial-gradient(circle at 39% 71%, #fff4c7 0 1.1px, transparent 2.2px),
-    radial-gradient(circle at 86% 82%, #ffffff 0 1px, transparent 2px),
+    url("assets/decor/sparkles.svg"),
+    url("assets/decor/sparkles.svg"),
+    url("assets/decor/sparkles.svg"),
     url("assets/decor/sparkles.svg");
-  background-size: 170px 170px, 240px 240px, 310px 310px, 190px 190px, 128px 108px;
-  background-position: 0 0, 42px 73px, 93px 29px, 19px 118px, 8px 17px;
-  background-repeat: repeat;
+  background-size: 320px 320px, 430px 430px, 560px 560px, 46px 39px, 38px 32px, 42px 36px, 34px 29px;
+  background-position: 0 0, 90px 120px, 180px 40px, 8% 13%, 82% 24%, 25% 68%, 87% 76%;
+  background-repeat: repeat, repeat, repeat, no-repeat, no-repeat, no-repeat, no-repeat;
   opacity: .86;
   mix-blend-mode: screen;
 }
@@ -30,72 +32,123 @@ body::before {
 .gallery-stage {
   position: fixed;
   inset: 0;
-  z-index: -2;
+  z-index: 0;
   overflow: hidden;
   pointer-events: none;
+  animation: gallery-stage-float 7.5s ease-in-out infinite;
 }
 
 .gallery-stage::before {
   content: "";
   position: absolute;
   left: 50%;
-  top: -14%;
-  width: min(120vw, 1500px);
-  height: 128%;
+  top: 50%;
+  width: min(150vw, 1800px);
+  height: min(108vw, 1120px);
   transform:
-    translateX(-50%)
+    translate(-50%, -50%)
     translateY(var(--gallery-stage-shift, 0px))
     perspective(900px)
-    rotateX(var(--gallery-stage-tilt, 5deg));
-  transform-origin: 50% 100%;
-  clip-path: polygon(35% 0, 65% 0, 100% 100%, 0 100%);
+    rotateX(var(--gallery-stage-tilt, 58deg))
+    rotateZ(var(--gallery-stage-turn, 0deg));
+  transform-origin: 50% 50%;
+  border-radius: 50%;
+  z-index: 0;
+  -webkit-mask: radial-gradient(ellipse at center, transparent 0 42%, #000 43% 61%, transparent 62%);
+  mask: radial-gradient(ellipse at center, transparent 0 42%, #000 43% 61%, transparent 62%);
   background:
     linear-gradient(116deg, #fff8e87a, #d7c5e963 48%, #f1d1b596 74%, #fffaf277),
     var(--crumpled-paper);
   background-size: 100% 100%, cover;
   background-position: center, calc(50% + var(--gallery-stage-shift, 0px)) center;
   background-blend-mode: multiply, multiply;
-  opacity: .9;
+  opacity: .92;
   filter: saturate(.88) contrast(.96);
   box-shadow: 0 0 90px #cab8dc38;
+}
+
+.gallery-stage-sphere {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 50%;
+  width: min(48vw, 610px);
+  aspect-ratio: 1;
+  transform:
+    translate(-50%, -50%)
+    translateY(var(--gallery-stage-shift, 0px))
+    rotate(var(--gallery-stage-turn, 0deg));
+  transform-origin: 50% 50%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 31% 24%, #fffaf3 0 5%, #f2d9e2 14%, transparent 34%),
+    radial-gradient(circle at 38% 34%, #ead7e2 0 12%, #c4a4c6 42%, #92799c 70%, #4a3b5c 100%),
+    var(--crumpled-paper);
+  background-size: 100% 100%, 100% 100%, cover;
+  background-blend-mode: screen, normal, multiply;
+  box-shadow:
+    inset -52px -42px 76px #30223d99,
+    inset 19px 15px 42px #fffaf2a3,
+    0 0 70px #cab8dc66;
+  opacity: .94;
+  filter: saturate(.88);
 }
 
 .gallery-stage::after {
   content: "";
   position: absolute;
   left: 50%;
-  top: -14%;
-  width: min(120vw, 1500px);
-  height: 128%;
+  top: 50%;
+  width: min(150vw, 1800px);
+  height: min(108vw, 1120px);
   transform:
-    translateX(-50%)
+    translate(-50%, -50%)
     translateY(var(--gallery-stage-shift, 0px))
     perspective(900px)
-    rotateX(var(--gallery-stage-tilt, 5deg));
-  transform-origin: 50% 100%;
-  clip-path: polygon(35% 0, 65% 0, 100% 100%, 0 100%);
+    rotateX(var(--gallery-stage-tilt, 58deg))
+    rotateZ(var(--gallery-stage-turn, 0deg));
+  transform-origin: 50% 50%;
+  border-radius: 50%;
+  z-index: 2;
+  clip-path: inset(50% 0 0 0);
+  -webkit-mask: radial-gradient(ellipse at center, transparent 0 42%, #000 43% 61%, transparent 62%);
+  mask: radial-gradient(ellipse at center, transparent 0 42%, #000 43% 61%, transparent 62%);
   background:
-    linear-gradient(90deg, transparent 49.7%, #fffaf177 50%, transparent 50.3%),
-    linear-gradient(115deg, transparent 28%, #70577a23 29%, transparent 30%),
-    linear-gradient(65deg, transparent 69%, #fffaf151 70%, transparent 71%);
-  opacity: .72;
+    linear-gradient(116deg, #fff8e87a, #d7c5e963 48%, #f1d1b596 74%, #fffaf277),
+    var(--crumpled-paper);
+  background-size: 100% 100%, cover;
+  background-position: center, calc(50% + var(--gallery-stage-shift, 0px)) center;
+  background-blend-mode: multiply, multiply;
+  opacity: .94;
   pointer-events: none;
 }
 
+.gallery-stage-fold-back,
 .gallery-stage-fold {
   position: absolute;
   left: 50%;
-  top: -10%;
-  width: 1px;
-  height: 125%;
+  top: 50%;
+  width: min(150vw, 1800px);
+  height: min(108vw, 1120px);
   transform:
-    translateX(-50%)
+    translate(-50%, -50%)
     translateY(var(--gallery-stage-shift, 0px))
     perspective(900px)
-    rotateX(var(--gallery-stage-tilt, 5deg));
-  transform-origin: 50% 100%;
-  background: linear-gradient(transparent, #fffaf2a6 23%, #70577a38 52%, transparent 85%);
-  box-shadow: 0 0 24px #fffaf27a;
+    rotateX(var(--gallery-stage-tilt, 68deg))
+    rotateZ(var(--gallery-stage-turn, 0deg));
+  transform-origin: 50% 50%;
+  border: 1px solid #fffaf27a;
+  border-radius: 50%;
+  box-shadow: 0 0 24px #fffaf27a, inset 0 0 18px #70577a38;
+  opacity: .68;
+}
+
+.gallery-stage-fold-back { z-index: 0; }
+.gallery-stage-fold { z-index: 3; clip-path: inset(50% 0 0 0); }
+
+@keyframes gallery-stage-float {
+  0%, 100% { transform: translateY(0) rotate(-.45deg); }
+  50% { transform: translateY(-12px) rotate(.55deg); }
 }
 
 .exhibition .orbit-viewport {
@@ -167,14 +220,15 @@ body::before {
 
 @media (max-width: 760px) {
   body::before {
-    background-size: 150px 150px, 220px 220px, 280px 280px, 170px 170px, 104px 88px;
-    background-position: 0 0, 33px 61px, 74px 25px, 15px 96px, 7px 14px;
+    background-size: 280px 280px, 390px 390px, 500px 500px, 36px 31px, 30px 26px, 32px 28px, 28px 24px;
+    background-position: 0 0, 76px 100px, 150px 34px, 7% 12%, 80% 25%, 24% 69%, 86% 77%;
   }
   .gallery-stage::before,
   .gallery-stage::after {
-    width: 142vw;
-    clip-path: polygon(24% 0, 76% 0, 100% 100%, 0 100%);
+    width: 170vw;
+    height: 132vw;
   }
+  .gallery-stage-sphere { width: 64vw; }
   .exhibition .orbit-viewport { background-position: center, center, calc(39% + var(--section-bg-x, 0px) + var(--paper-drift-x, 0px)) calc(50% + var(--section-bg-y, 0px) + var(--paper-drift-y, 0px)); }
   .sticker-canvas { background-position: center, center, center, center, calc(24% + var(--section-bg-x, 0px) + var(--paper-drift-x, 0px)) calc(50% + var(--section-bg-y, 0px) + var(--paper-drift-y, 0px)); }
   .reflection-journal { background-size: 100% 100%, auto 80%; }

@@ -145,7 +145,8 @@ function initializeScrollPainting() {
     const maximum = document.documentElement.scrollHeight - window.innerHeight;
     const pageProgress = maximum > 0 ? Math.max(0, Math.min(1, window.scrollY / maximum)) : 0;
     document.documentElement.style.setProperty('--gallery-stage-shift', `${((pageProgress - .5) * 26).toFixed(2)}px`);
-    document.documentElement.style.setProperty('--gallery-stage-tilt', `${(4 + pageProgress * 5).toFixed(2)}deg`);
+    document.documentElement.style.setProperty('--gallery-stage-tilt', `${(58 + pageProgress * 8).toFixed(2)}deg`);
+    document.documentElement.style.setProperty('--gallery-stage-turn', `${((pageProgress - .5) * 14).toFixed(2)}deg`);
 
     sections.forEach(section => {
       if (motionPreference.matches) {

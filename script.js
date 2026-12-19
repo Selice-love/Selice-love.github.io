@@ -209,13 +209,19 @@ document.querySelector('.feature-next').addEventListener('click', () => selectFe
 selectFeature(0);
 
 const navLinks = [...document.querySelectorAll('.nav-link')];
-const pageSections = ['spiral-gallery', 'free-stickers', 'journal', 'works', 'about'].map(id => document.getElementById(id)).filter(Boolean);
+const pageSections = ['spiral-gallery', 'free-stickers', 'journal', 'training-calendar', 'works', 'about'].map(id => document.getElementById(id)).filter(Boolean);
 let navFrame = 0;
 function updateNavigation() {
   const threshold = Math.max(130, window.innerHeight * .35);
   let active = '#top';
   pageSections.forEach(section => {
-    if (section.getBoundingClientRect().top <= threshold) active = ['spiral-gallery', 'free-stickers'].includes(section.id) ? '#works' : `#${section.id}`;
+    if (section.getBoundingClientRect().top <= threshold) {
+      active = ['spiral-gallery', 'free-stickers'].includes(section.id)
+        ? '#works'
+        : section.id === 'training-calendar'
+          ? '#journal'
+          : `#${section.id}`;
+    }
   });
   if (window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 5) active = '#about';
   navLinks.forEach(link => {

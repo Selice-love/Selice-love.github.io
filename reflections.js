@@ -81,14 +81,15 @@ const REFLECTION_NOTES = {
 };
 
 function initializeReflections(works, categories, openLightbox) {
-  const section = document.querySelector('#journal.reflection-journal');
-  if (!section) return;
-  const stage = section.querySelector('#reflection-pixel-stage');
-  const canvas = section.querySelector('.reflection-pixel-canvas');
-  const quote = section.querySelector('#reflection-quote');
-  const calendar = section.querySelector('#calendar');
-  const related = section.querySelector('#reflection-related');
-  const overviewButton = section.querySelector('.reflection-overview');
+  const journal = document.querySelector('#journal.reflection-journal');
+  const calendarSection = document.querySelector('#training-calendar.reflection-calendar-section');
+  if (!journal || !calendarSection) return;
+  const stage = journal.querySelector('#reflection-pixel-stage');
+  const canvas = journal.querySelector('.reflection-pixel-canvas');
+  const quote = journal.querySelector('#reflection-quote');
+  const calendar = calendarSection.querySelector('#calendar');
+  const related = calendarSection.querySelector('#reflection-related');
+  const overviewButton = calendarSection.querySelector('.reflection-overview');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const ctx = canvas.getContext('2d');
 
@@ -113,7 +114,7 @@ function initializeReflections(works, categories, openLightbox) {
   const dateButtons = new Map();
 
   const dateLabel = key => key === 'overview' ? '12 月 · 月度感悟' : `12 月 ${Number(key.slice(3))} 日 · 练习感悟`;
-  section.querySelector('#journal-count').textContent = String(works.length);
+  journal.querySelector('#journal-count').textContent = String(works.length);
 
   function reflectionFor(key) {
     return REFLECTION_NOTES[key] || {
@@ -293,15 +294,15 @@ function initializeReflections(works, categories, openLightbox) {
       line.textContent = text;
       quote.append(line);
     });
-    section.querySelector('#reflection-stage-label').textContent = key === 'overview' ? '月度感悟' : dateLabel(key);
-    section.querySelector('#reflection-progress').textContent = `${String(current + 1).padStart(2, '0')} / ${String(entryKeys.length).padStart(2, '0')}`;
-    section.querySelector('#reflection-date-label').textContent = dateLabel(key);
-    section.querySelector('#reflection-note-title').textContent = note.title;
-    section.querySelector('#reflection-note').textContent = note.body;
+    journal.querySelector('#reflection-stage-label').textContent = key === 'overview' ? '月度感悟' : dateLabel(key);
+    journal.querySelector('#reflection-progress').textContent = `${String(current + 1).padStart(2, '0')} / ${String(entryKeys.length).padStart(2, '0')}`;
+    calendarSection.querySelector('#reflection-date-label').textContent = dateLabel(key);
+    calendarSection.querySelector('#reflection-note-title').textContent = note.title;
+    calendarSection.querySelector('#reflection-note').textContent = note.body;
     dateButtons.forEach((button, date) => button.setAttribute('aria-pressed', String(date === key)));
     overviewButton.setAttribute('aria-pressed', String(key === 'overview'));
     showRelated(worksByDate.get(key));
-    const reading = section.querySelector('.reflection-reading');
+    const reading = calendarSection.querySelector('.reflection-reading');
     if (current !== previous && animate && !reducedMotion.matches && typeof reading.animate === 'function') {
       reading.getAnimations().forEach(effect => effect.cancel());
       reading.animate([
@@ -314,9 +315,9 @@ function initializeReflections(works, categories, openLightbox) {
   }
 
   overviewButton.addEventListener('click', () => selectEntry(0));
-  section.querySelector('.reflection-prev').addEventListener('click', () => selectEntry(current - 1));
-  section.querySelector('.reflection-next').addEventListener('click', () => selectEntry(current + 1));
-  section.querySelector('.reflection-replay').addEventListener('click', requestAssembly);
+  journal.querySelector('.reflection-prev').addEventListener('click', () => selectEntry(current - 1));
+  journal.querySelector('.reflection-next').addEventListener('click', () => selectEntry(current + 1));
+  journal.querySelector('.reflection-replay').addEventListener('click', requestAssembly);
 
   selectEntry(0);
   if ('IntersectionObserver' in window) {

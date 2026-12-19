@@ -22,6 +22,29 @@
 }
 .reflection-heading { margin-bottom: 0; align-items: flex-end; }
 .reflection-heading > div > p:last-child { margin: 9px 0 0; color: #6c6077; font-size: 13px; }
+
+.reflection-calendar-section {
+  padding-block: 76px 84px;
+  background-color: #e9e0f1;
+  background-image: linear-gradient(135deg, #eae1f2e8, #f4e7d8db), url("assets/decor/kraft-paper.jpg");
+  background-size: auto, 460px;
+  border-block: 1px solid #d9c8dc;
+  isolation: isolate;
+}
+.reflection-calendar-section::before {
+  opacity: .15;
+  background-image: url("assets/paper-texture.jpg");
+  background-size: 360px;
+  z-index: -1;
+}
+.reflection-calendar-section::after { display: none; }
+.reflection-calendar-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 26px;
+}
+.reflection-calendar-heading { margin-bottom: 0; align-items: flex-end; }
 .reflection-stat { display: flex; align-items: center; gap: 10px; color: #74667d; font-size: 12px; line-height: 1.45; text-align: left; white-space: nowrap; }
 .reflection-stat strong { color: #54418e; font: italic 500 clamp(46px,5.8vw,70px)/.9 var(--serif); letter-spacing: -.08em; }
 
@@ -247,6 +270,9 @@
 @media (max-width: 760px) {
   .reflection-journal { padding-block: 49px 58px; }
   .reflection-journal .reflection-layout { gap: 19px; }
+  .reflection-calendar-section { padding-block: 49px 58px; }
+  .reflection-calendar-layout { gap: 19px; }
+  .reflection-calendar-heading { align-items: flex-start; }
   .reflection-heading { align-items: flex-start; }
   .reflection-stat { gap: 9px; }
   .reflection-stat strong { font-size: 49px; }
