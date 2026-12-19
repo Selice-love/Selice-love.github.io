@@ -260,16 +260,16 @@ function initializeExhibition(works, categories, openLightbox) {
         { offset: .67, opacity: 1, transform: flightTransform(bendX, bendY, pose.scale * .95, -15 * sign, spin - 38 * sign, 16 * sign), easing: 'cubic-bezier(.17,.67,.22,1)' },
         { offset: .87, opacity: 1, transform: flightTransform(overshootX, overshootY, pose.scale * 1.075, 4 * sign, spin + pose.yaw + 7 * sign, pose.roll - 3 * sign), easing: 'ease-out' },
         { offset: 1, opacity: 1, transform: flightTransform(pose.x, pose.y, pose.scale, 0, spin + pose.yaw, pose.roll) }
-      ], { duration: 1900 + (index % 4) * 55, delay: index * 36, fill: 'both' });
+      ], { duration: 3300 + (index % 4) * 75, delay: index * 50, fill: 'both' });
       introAnimations.push(effect);
     });
     const title = viewport.querySelector('.orbit-center');
     introAnimations.push(title.animate([
       { opacity: 0, transform: 'translate(-50%, -42%) scale(.91)' },
       { opacity: 1, transform: 'translate(-50%, -50%) scale(1)' }
-    ], { duration: 850, delay: 820, easing: 'cubic-bezier(.18,.68,.25,1)', fill: 'both' }));
+    ], { duration: 1200, delay: 1350, easing: 'cubic-bezier(.18,.68,.25,1)', fill: 'both' }));
     viewport.querySelectorAll('.orbit-track').forEach(track => {
-      introAnimations.push(track.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 800, delay: 1450, easing: 'ease-out', fill: 'both' }));
+      introAnimations.push(track.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1250, delay: 2550, easing: 'ease-out', fill: 'both' }));
     });
     Promise.allSettled(introAnimations.map(effect => effect.finished)).then(() => {
       if (run === introRun) finishEntrance();
