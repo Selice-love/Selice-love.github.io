@@ -584,12 +584,41 @@ body::before { opacity: .18; background-image: url("assets/decor/kraft-paper.jpg
 }
 
 /* Six focused motion studies below the main exhibition. */
-.motion-lab { padding: 48px 0 20px; }
-.motion-lab-heading { margin-bottom: 28px; }
+.motion-lab {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  padding: 48px 0 20px;
+}
+.motion-lab-heading { grid-column: 1 / -1; margin-bottom: 4px; }
+.motion-lab-nav {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  margin: -12px 0 4px;
+  padding: 7px;
+  border: 1px solid #d6cfe0;
+  border-radius: 99px;
+  background: #fffdf7cc;
+  backdrop-filter: blur(12px);
+}
+.motion-lab-nav a {
+  display: grid;
+  min-height: 34px;
+  place-items: center;
+  border-radius: 99px;
+  color: #66577c;
+  font-size: 11px;
+  white-space: nowrap;
+  transition: background .2s, color .2s;
+}
+.motion-lab-nav a:hover { background: #e8e1f4; color: var(--purple-dark); }
 .motion-study {
   position: relative;
-  min-height: 470px;
-  margin: 0 0 24px;
+  min-height: 430px;
+  height: 470px;
+  margin: 0;
   border: 1px solid #cfc5d8;
   border-radius: 8px;
   overflow: hidden;
@@ -761,8 +790,20 @@ body::before { opacity: .18; background-image: url("assets/decor/kraft-paper.jpg
 .ribbon-name { position: absolute; z-index: 12; left: 50%; top: 50%; transform: translate(-50%,-50%) rotate(-4deg); font: italic 650 clamp(38px,7vw,82px)/1 var(--serif); letter-spacing: -.08em; color: #554567; text-align: center; pointer-events: none; text-shadow: 0 2px #fff8, 0 8px 25px #51445f28; }
 
 @media (max-width: 760px) {
-  .motion-lab { padding-top: 30px; }
-  .motion-study { min-height: 430px; }
+  .motion-lab {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding-top: 30px;
+  }
+  .motion-lab-heading { grid-column: 1; }
+  .motion-lab-nav {
+    grid-column: 1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    position: relative;
+    margin: -8px 0 2px;
+  }
+  .motion-lab-nav a { min-height: 38px; font-size: 10px; }
+  .motion-study { min-height: 430px; height: 470px; }
   .study-heading { top: 12px; left: 12px; }
   .study-heading > span { width: 36px; height: 36px; }
   .study-heading h3 { font-size: 17px; }
