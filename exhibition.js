@@ -360,19 +360,26 @@ function initializeExhibition(works, categories, openLightbox) {
     replayButton.setAttribute('aria-label', '跳过入场动画');
     replayIcon.textContent = '»';
     replayLabel.textContent = '跳过';
-    // Each sheet crosses the viewer edge-first, opens to its face, turns onto
-    // its edge again and recedes into the ribbon. Only one face fills the centre
-    // at a time, while adjacent arrivals and departures overlap.
-    const stagger = 320;
-    const duration = 1320;
-    const faceOffset = .30;
+    // Let each sheet swoop in from a different corner, pause in the foreground,
+    // then settle into the ribbon as the next one arrives.
+    const corners = [
+      { x: -1, y: -1 },
+      { x: 1, y: -1 },
+      { x: 1, y: 1 },
+      { x: -1, y: 1 }
+    ];
+    const stagger = 210;
+    const duration = 880;
+    const faceOffset = .38;
     const nearScale = Math.min(3.6, layoutWidth * .69 / baseCardWidth, layoutHeight * .63 / baseCardWidth);
+    const entranceStartedAt = performance.now();
     cards.forEach((card, index) => {
       const pose = poses[index];
-      const sign = index % 2 === 0 ? 1 : -1;
-      const exitSign = Math.abs(pose.x) > layoutWidth * .08 ? Math.sign(pose.x) : sign;
-      const exitX = pose.x * .4 + exitSign * layoutWidth * .22;
-      const exitY = pose.y * .45 + sign * layoutHeight * .11;
+      const corner = corners[index % corners.length];
+      const startX = corner.x * (layoutWidth * .5 + baseCardWidth * nearScale * .48);
+      const startY = corner.y * (layoutHeight * .5 + baseCardWidth * nearScale * .48);
+      const exitX = pose.x * .66 + corner.x * layoutWidth * .12;
+      const exitY = pose.y * .66 + corner.y * layoutHeight * .1;
       // A near-size paper copy remains sharp at the foreground scale, then hands
       // off to the interactive card at the identical resting pose.
       const flyer = createFlyingPaper(card, nearScale);
@@ -380,15 +387,12 @@ function initializeExhibition(works, categories, openLightbox) {
       stage.append(flyer);
       introFlyers.push(flyer);
       const effect = flyer.animate([
-        { offset: 0, opacity: 0, zIndex: 145, transform: paperFlightTransform(-sign * layoutWidth * .66, -sign * layoutHeight * .20, 85, .88, 7 * sign, 90 * sign, 16 * sign), easing: 'linear' },
-        { offset: .04, opacity: 1, zIndex: 145, transform: paperFlightTransform(-sign * layoutWidth * .57, -sign * layoutHeight * .18, 115, .92, 6 * sign, 90 * sign, 15 * sign), easing: 'cubic-bezier(.34,.03,.72,.63)' },
-        { offset: .14, opacity: 1, zIndex: 165, transform: paperFlightTransform(-sign * layoutWidth * .30, -sign * layoutHeight * .10, 145, .91, 5 * sign, 90 * sign, 12 * sign), easing: 'cubic-bezier(.22,.48,.36,1)' },
-        { offset: .23, opacity: 1, zIndex: 200, transform: paperFlightTransform(-sign * layoutWidth * .11, -sign * layoutHeight * .035, 185, .86, 3 * sign, 49 * sign, 6 * sign), easing: 'ease-out' },
-        { offset: faceOffset, opacity: 1, zIndex: 230, transform: paperFlightTransform(-7 * sign, 0, 185, .82, 0, 0, 0), easing: 'linear' },
-        { offset: .49, opacity: 1, zIndex: 230, transform: paperFlightTransform(7 * exitSign, -3 * sign, 185, .82, 0, 0, 0), easing: 'cubic-bezier(.42,0,.74,.6)' },
-        { offset: .66, opacity: 1, zIndex: 170, transform: paperFlightTransform(exitX, exitY, -35, .73, -9 * sign, -98 * exitSign, -14 * exitSign), easing: 'linear' },
-        { offset: .73, opacity: 1, zIndex: 150, transform: paperFlightTransform(pose.x * .73 + exitSign * layoutWidth * .11, pose.y * .69 + sign * layoutHeight * .07, -125, .61, -7 * sign, -90 * exitSign, -9 * exitSign), easing: 'cubic-bezier(.23,.68,.25,1)' },
-        { offset: .91, opacity: 1, zIndex: 100, transform: paperFlightTransform(pose.x, pose.y, -22, pose.scale * 1.1 / nearScale, 0, pose.yaw - 8 * exitSign, pose.roll), easing: 'ease-out' },
+        { offset: 0, opacity: 0, zIndex: 145, transform: paperFlightTransform(startX, startY, -35, .46, 9 * corner.y, -12 * corner.x, 8 * corner.x * corner.y), easing: 'linear' },
+        { offset: .12, opacity: 1, zIndex: 155, transform: paperFlightTransform(startX * .72, startY * .72, 35, .62, 7 * corner.y, -9 * corner.x, 6 * corner.x * corner.y), easing: 'cubic-bezier(.2,.72,.25,1)' },
+        { offset: .34, opacity: 1, zIndex: 220, transform: paperFlightTransform(corner.x * 12, corner.y * 9, 155, .88, 1.5 * corner.y, -2 * corner.x, 1.5 * corner.x * corner.y), easing: 'cubic-bezier(.16,.76,.25,1)' },
+        { offset: .43, opacity: 1, zIndex: 230, transform: paperFlightTransform(-corner.x * 5, -corner.y * 4, 165, .9, 0, 0, 0), easing: 'ease-in-out' },
+        { offset: .58, opacity: 1, zIndex: 190, transform: paperFlightTransform(exitX, exitY, 20, .74, -5 * corner.y, 12 * corner.x, -5 * corner.x * corner.y), easing: 'cubic-bezier(.42,0,.74,.6)' },
+        { offset: .82, opacity: 1, zIndex: 110, transform: paperFlightTransform(pose.x, pose.y, -18, pose.scale * 1.08 / nearScale, 0, pose.yaw + 3 * corner.x, pose.roll), easing: 'cubic-bezier(.2,.72,.25,1)' },
         { offset: 1, opacity: 1, zIndex: pose.zIndex, transform: paperFlightTransform(pose.x, pose.y, 0, pose.scale / nearScale, 0, pose.yaw, pose.roll) }
       ], { duration, delay: index * stagger, fill: 'both' });
       introAnimations.push(effect);
@@ -413,10 +417,9 @@ function initializeExhibition(works, categories, openLightbox) {
       introAnimations.push(track.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 850, delay: 600, easing: 'ease-out', fill: 'both' }));
     });
     showProduct(ringWorks[0]);
-    const clock = introAnimations[count - 1];
-    function syncEntranceName() {
+    function syncEntranceName(time) {
       if (run !== introRun || !introActive) return;
-      const elapsed = Number(clock.currentTime) || 0;
+      const elapsed = time - entranceStartedAt;
       const current = Math.min(count - 1, Math.max(0, Math.floor((elapsed - duration * faceOffset) / stagger)));
       showProduct(ringWorks[current]);
       introLabelFrame = requestAnimationFrame(syncEntranceName);

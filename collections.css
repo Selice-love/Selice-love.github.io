@@ -20,7 +20,6 @@
   isolation: isolate;
   cursor: grab;
   touch-action: pan-y;
-  perspective: 1200px;
   background-image: radial-gradient(ellipse at 54% 50%, #fbf7ecc0 5%, transparent 68%), linear-gradient(140deg,#ded0e7bc,#eadbc5a0 70%,#f4e8d8b5), url("assets/decor/kraft-paper.jpg");
   background-size: 100% 100%, 100% 100%, 440px auto;
   background-blend-mode: normal, normal, multiply;
@@ -37,12 +36,12 @@
   transform: rotate(-22deg) scaleX(.76);
 }
 .spiral-orbit::after { inset: 11% 2%; border-style: solid; border-color: #a187b82b; transform: rotate(22deg) scaleX(.86); }
-.spiral-track { position: absolute; inset: 0; pointer-events: none; transform-style: preserve-3d; }
+.spiral-track { position: absolute; inset: 0; pointer-events: none; }
 .spiral-card {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: clamp(210px, 57%, 410px);
+  width: clamp(190px, 38%, 300px);
   aspect-ratio: 1.45;
   padding: 8px;
   border: 1px solid #d8c8c6;
@@ -202,7 +201,7 @@
   .collection-heading { margin-bottom: 18px; }
   .spiral-layout { grid-template-columns: minmax(0,1fr); height: auto; }
   .spiral-viewport { height: 390px; }
-  .spiral-card { width: clamp(185px, 72%, 325px); padding: 6px; }
+  .spiral-card { width: clamp(165px, 46%, 230px); padding: 6px; }
   .spiral-help { bottom: 8px; font-size: 9px; padding: 4px 8px; }
   .spiral-sidebar { height: 365px; border-left: 0; border-top: 1px solid #d6cbda; padding: 17px 17px 14px; gap: 10px; }
   .spiral-selection { min-height: 77px; }

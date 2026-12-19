@@ -131,21 +131,19 @@ function initializeSpiralGallery(works, categories, openLightbox) {
     const width = viewport.clientWidth;
     const height = viewport.clientHeight;
     if (!width || !height) return;
-    const spacing = Math.min(145, Math.max(94, height * .29));
+    const spacing = Math.max(cards[0].offsetHeight + 24, height * .36);
     cards.forEach((card, index) => {
       const relative = relativeTo(index, phase);
       const distance = Math.abs(relative);
-      if (distance > 3.5) {
+      if (distance > 2.5) {
         card.style.visibility = 'hidden';
         return;
       }
       card.style.visibility = 'visible';
-      const x = Math.sin(relative * .85) * Math.min(126, width * .22);
+      const x = Math.sin(relative * .72) * Math.min(76, width * .1);
       const y = relative * spacing;
-      const yaw = Math.max(-70, Math.min(70, relative * 26));
-      const roll = relative * -5;
-      const scale = 1 - Math.min(.57, distance * .18);
-      card.style.transform = `translate3d(calc(-50% + ${x.toFixed(2)}px), calc(-50% + ${y.toFixed(2)}px), 0) rotateY(${yaw.toFixed(2)}deg) rotateZ(${roll.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+      const scale = 1 - Math.min(.3, distance * .12);
+      card.style.transform = `translate3d(calc(-50% + ${x.toFixed(2)}px), calc(-50% + ${y.toFixed(2)}px), 0) scale(${scale.toFixed(3)})`;
       card.style.opacity = String(1 - Math.min(.92, distance * .23));
       card.style.zIndex = String(100 - Math.round(distance * 14));
     });
