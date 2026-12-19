@@ -13,9 +13,27 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 92px; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.75 var(--sans); }
+body { position: relative; margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.75 var(--sans); }
 body::before { content: ""; position: fixed; inset: 0; z-index: -1; opacity: .17; pointer-events: none; background-image: url("assets/paper-texture.jpg"); }
 body:has(dialog[open]) { overflow: hidden; }
+.page-doodles { position: absolute; inset: 0; z-index: 4; overflow: hidden; pointer-events: none; }
+.page-doodle {
+  position: absolute;
+  width: clamp(48px, 6vw, 86px);
+  opacity: .58;
+  filter: drop-shadow(0 7px 8px #51405f32);
+  animation: page-doodle-float 5.8s ease-in-out infinite;
+}
+.page-doodle-heart { --doodle-angle: -13deg; top: 8%; left: 2%; }
+.page-doodle-star { --doodle-angle: 9deg; top: 23%; right: 2%; width: clamp(42px, 5vw, 74px); animation-delay: -.9s; }
+.page-doodle-pencil { --doodle-angle: -8deg; top: 39%; left: 1%; width: clamp(55px, 7vw, 96px); animation-delay: -2.1s; }
+.page-doodle-compass { --doodle-angle: 5deg; top: 55%; right: 1%; width: clamp(58px, 7vw, 102px); animation-delay: -3.2s; }
+.page-doodle-sparkles { --doodle-angle: 10deg; top: 72%; left: 2%; width: clamp(44px, 5vw, 70px); animation-delay: -4.1s; }
+.page-doodle-geometry { --doodle-angle: -6deg; top: 88%; right: 2%; width: clamp(62px, 8vw, 112px); animation-delay: -1.4s; }
+@keyframes page-doodle-float {
+  0%, 100% { transform: rotate(var(--doodle-angle)) translateY(0); }
+  50% { transform: rotate(calc(var(--doodle-angle) + 4deg)) translateY(-7px); }
+}
 button, a { -webkit-tap-highlight-color: transparent; }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; }
@@ -626,4 +644,5 @@ main::after { right: -8%; bottom: 15%; opacity: .44; transform: rotate(23deg); }
 @media (max-width: 760px) {
   main::before, main::after { width: 160px; opacity: .26; }
   .section-divider { margin-block: 15px; }
+  .page-doodle-pencil, .page-doodle-compass { display: none; }
 }

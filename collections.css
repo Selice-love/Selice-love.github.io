@@ -41,8 +41,8 @@
   position: absolute;
   left: 50%;
   top: 50%;
-  width: clamp(190px, 38%, 300px);
-  aspect-ratio: 1.45;
+  width: 190px;
+  height: 125px;
   padding: 8px;
   border: 1px solid #d8c8c6;
   border-radius: 5px;
@@ -201,7 +201,7 @@
   .collection-heading { margin-bottom: 18px; }
   .spiral-layout { grid-template-columns: minmax(0,1fr); height: auto; }
   .spiral-viewport { height: 390px; }
-  .spiral-card { width: clamp(165px, 46%, 230px); padding: 6px; }
+  .spiral-card { width: 150px; height: 105px; padding: 6px; }
   .spiral-help { bottom: 8px; font-size: 9px; padding: 4px 8px; }
   .spiral-sidebar { height: 365px; border-left: 0; border-top: 1px solid #d6cbda; padding: 17px 17px 14px; gap: 10px; }
   .spiral-selection { min-height: 77px; }

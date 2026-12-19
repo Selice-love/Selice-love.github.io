@@ -372,12 +372,13 @@ function initializeExhibition(works, categories, openLightbox) {
     const duration = 880;
     const faceOffset = .38;
     const nearScale = Math.min(3.6, layoutWidth * .69 / baseCardWidth, layoutHeight * .63 / baseCardWidth);
+    const farCornerOffset = baseCardWidth * nearScale * .72;
     const entranceStartedAt = performance.now();
     cards.forEach((card, index) => {
       const pose = poses[index];
       const corner = corners[index % corners.length];
-      const startX = corner.x * (layoutWidth * .5 + baseCardWidth * nearScale * .48);
-      const startY = corner.y * (layoutHeight * .5 + baseCardWidth * nearScale * .48);
+      const startX = corner.x * (layoutWidth * .5 + farCornerOffset);
+      const startY = corner.y * (layoutHeight * .5 + farCornerOffset);
       const exitX = pose.x * .66 + corner.x * layoutWidth * .12;
       const exitY = pose.y * .66 + corner.y * layoutHeight * .1;
       // A near-size paper copy remains sharp at the foreground scale, then hands

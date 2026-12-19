@@ -1,4 +1,46 @@
 /* Ink traces, paper folds and drifting edge grain surround each major panel. */
+.scroll-paper-section {
+  position: relative;
+  isolation: isolate;
+  transform-origin: 50% 50%;
+  transform-style: preserve-3d;
+  transform:
+    perspective(1300px)
+    rotateX(var(--scroll-paper-roll, 0deg))
+    rotateY(var(--scroll-paper-sway, 0deg))
+    translateZ(var(--scroll-paper-depth, 0px))
+    scale(var(--scroll-paper-unfold, 1));
+  transition: transform .65s cubic-bezier(.19,.76,.24,1);
+  will-change: transform;
+}
+
+.scroll-paper-section.is-flat {
+  transform: none !important;
+}
+
+.scroll-paper-roll {
+  position: absolute;
+  z-index: 8;
+  left: 7%;
+  right: 7%;
+  height: 13px;
+  border-radius: 50%;
+  background:
+    linear-gradient(90deg, #b7a0c7, #fffaf1 24%, #dfc8da 55%, #fffaf1 78%, #9f86bb),
+    url("assets/decor/kraft-paper.jpg");
+  background-size: 100% 100%, 180px auto;
+  background-blend-mode: normal, multiply;
+  box-shadow: 0 4px 12px #55435e3d, inset 0 2px 3px #fffdf4b8;
+  opacity: .68;
+  pointer-events: none;
+  transition: opacity .35s ease, transform .65s cubic-bezier(.19,.76,.24,1);
+  transform: translateZ(18px) rotateX(68deg);
+}
+
+.scroll-paper-roll-top { top: -7px; }
+.scroll-paper-roll-bottom { bottom: -7px; transform: translateZ(18px) rotateX(-68deg); }
+.scroll-paper-section.is-flat .scroll-paper-roll { opacity: 0; }
+
 .paper-motion-positioned { position: relative; }
 
 .paper-motion-panel {
@@ -192,6 +234,8 @@
 @media (prefers-reduced-motion: reduce) {
   .paper-motion-panel .paper-motion-frame * { animation: none !important; transition: none !important; }
   .paper-motion-panel .paper-motion-highlight { display: none; }
+  .scroll-paper-section { transform: none !important; transition: none !important; }
+  .scroll-paper-roll { display: none; }
 }
 
 @media (max-width: 600px) {

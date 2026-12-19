@@ -4,12 +4,98 @@
   --crumpled-paper: url("assets/decor/crumpled-paper.jpg");
 }
 
+html {
+  background: #050509;
+}
+
+body {
+  background: transparent !important;
+  isolation: isolate;
+}
+
 body::before {
-  background-image: var(--crumpled-paper);
-  background-size: cover;
-  background-position: center;
-  opacity: .82;
-  mix-blend-mode: multiply;
+  background-image:
+    radial-gradient(circle at 11% 17%, #fffdf2 0 1px, transparent 1.8px),
+    radial-gradient(circle at 74% 28%, #d9c4ff 0 1px, transparent 2px),
+    radial-gradient(circle at 39% 71%, #fff4c7 0 1.1px, transparent 2.2px),
+    radial-gradient(circle at 86% 82%, #ffffff 0 1px, transparent 2px),
+    url("assets/decor/sparkles.svg");
+  background-size: 170px 170px, 240px 240px, 310px 310px, 190px 190px, 128px 108px;
+  background-position: 0 0, 42px 73px, 93px 29px, 19px 118px, 8px 17px;
+  background-repeat: repeat;
+  opacity: .86;
+  mix-blend-mode: screen;
+}
+
+.gallery-stage {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.gallery-stage::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -14%;
+  width: min(120vw, 1500px);
+  height: 128%;
+  transform:
+    translateX(-50%)
+    translateY(var(--gallery-stage-shift, 0px))
+    perspective(900px)
+    rotateX(var(--gallery-stage-tilt, 5deg));
+  transform-origin: 50% 100%;
+  clip-path: polygon(35% 0, 65% 0, 100% 100%, 0 100%);
+  background:
+    linear-gradient(116deg, #fff8e87a, #d7c5e963 48%, #f1d1b596 74%, #fffaf277),
+    var(--crumpled-paper);
+  background-size: 100% 100%, cover;
+  background-position: center, calc(50% + var(--gallery-stage-shift, 0px)) center;
+  background-blend-mode: multiply, multiply;
+  opacity: .9;
+  filter: saturate(.88) contrast(.96);
+  box-shadow: 0 0 90px #cab8dc38;
+}
+
+.gallery-stage::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -14%;
+  width: min(120vw, 1500px);
+  height: 128%;
+  transform:
+    translateX(-50%)
+    translateY(var(--gallery-stage-shift, 0px))
+    perspective(900px)
+    rotateX(var(--gallery-stage-tilt, 5deg));
+  transform-origin: 50% 100%;
+  clip-path: polygon(35% 0, 65% 0, 100% 100%, 0 100%);
+  background:
+    linear-gradient(90deg, transparent 49.7%, #fffaf177 50%, transparent 50.3%),
+    linear-gradient(115deg, transparent 28%, #70577a23 29%, transparent 30%),
+    linear-gradient(65deg, transparent 69%, #fffaf151 70%, transparent 71%);
+  opacity: .72;
+  pointer-events: none;
+}
+
+.gallery-stage-fold {
+  position: absolute;
+  left: 50%;
+  top: -10%;
+  width: 1px;
+  height: 125%;
+  transform:
+    translateX(-50%)
+    translateY(var(--gallery-stage-shift, 0px))
+    perspective(900px)
+    rotateX(var(--gallery-stage-tilt, 5deg));
+  transform-origin: 50% 100%;
+  background: linear-gradient(transparent, #fffaf2a6 23%, #70577a38 52%, transparent 85%);
+  box-shadow: 0 0 24px #fffaf27a;
 }
 
 .exhibition .orbit-viewport {
@@ -19,7 +105,7 @@ body::before {
     linear-gradient(124deg, #f9f1e8b0, #e9daec50 60%, #fff5e3ac),
     var(--crumpled-paper);
   background-size: 100% 100%, 100% 100%, cover;
-  background-position: center, center, center 58%;
+  background-position: center, center, calc(50% + var(--section-bg-x, 0px) + var(--paper-drift-x, 0px)) calc(58% + var(--section-bg-y, 0px) + var(--paper-drift-y, 0px));
   background-blend-mode: multiply, multiply, multiply;
 }
 
@@ -30,7 +116,7 @@ body::before {
     linear-gradient(140deg, #e2d6edba, #f8f0dda8),
     var(--crumpled-paper);
   background-size: 100% 100%, 100% 100%, cover;
-  background-position: center, center, 28% 50%;
+  background-position: center, center, calc(28% + var(--section-bg-x, 0px) + var(--paper-drift-x, 0px)) calc(50% + var(--section-bg-y, 0px) + var(--paper-drift-y, 0px));
   background-blend-mode: multiply, multiply, multiply;
 }
 
@@ -38,7 +124,7 @@ body::before {
   background-color: #fcf7ed;
   background-image: linear-gradient(135deg, #fffaf25c, #e8dbef49), var(--crumpled-paper);
   background-size: 100% 100%, auto 115%;
-  background-position: center, 75% 30%;
+  background-position: center, calc(75% + var(--section-bg-x, 0px) + var(--paper-drift-x, 0px)) calc(30% + var(--section-bg-y, 0px) + var(--paper-drift-y, 0px));
   background-blend-mode: multiply, multiply;
 }
 
@@ -51,7 +137,7 @@ body::before {
     repeating-linear-gradient(90deg, transparent 0 24px, #967d9c20 24px 25px),
     var(--crumpled-paper);
   background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, cover;
-  background-position: center, center, center, center, 64% 40%;
+  background-position: center, center, center, center, calc(64% + var(--section-bg-x, 0px) + var(--paper-drift-x, 0px)) calc(40% + var(--section-bg-y, 0px) + var(--paper-drift-y, 0px));
   background-blend-mode: multiply, multiply, normal, normal, multiply;
 }
 
@@ -59,7 +145,7 @@ body::before {
   background-color: #f0e6ed;
   background-image: linear-gradient(135deg, #e9dbefa8, #f5e4cfa8), var(--crumpled-paper);
   background-size: 100% 100%, cover;
-  background-position: center, 28% 64%;
+  background-position: center, calc(28% + var(--section-bg-x, 0px) + var(--paper-drift-x, 0px)) calc(64% + var(--section-bg-y, 0px) + var(--paper-drift-y, 0px));
   background-blend-mode: multiply, multiply;
 }
 
@@ -67,7 +153,7 @@ body::before {
   background-color: #fffaf1;
   background-image: linear-gradient(0deg, #fffaf0ab, #fff9ef38), var(--crumpled-paper);
   background-size: 100% 100%, cover;
-  background-position: center, 80% 28%;
+  background-position: center, calc(80% + var(--section-bg-x, 0px) + var(--paper-drift-x, 0px)) calc(28% + var(--section-bg-y, 0px) + var(--paper-drift-y, 0px));
   background-blend-mode: normal, multiply;
 }
 
@@ -75,14 +161,22 @@ body::before {
   background-color: #faf2e8;
   background-image: linear-gradient(130deg, #fffdf557, #eae1e640), var(--crumpled-paper);
   background-size: 100% 100%, max(100%, 1200px) auto;
-  background-position: center, center top;
+  background-position: center, calc(50% + var(--section-bg-x, 0px) + var(--paper-drift-x, 0px)) calc(0% + var(--section-bg-y, 0px) + var(--paper-drift-y, 0px));
   background-blend-mode: normal, multiply;
 }
 
 @media (max-width: 760px) {
-  body::before { background-position: 38% center; }
-  .exhibition .orbit-viewport { background-position: center, center, 39% center; }
-  .sticker-canvas { background-position: center, center, center, center, 24% center; }
+  body::before {
+    background-size: 150px 150px, 220px 220px, 280px 280px, 170px 170px, 104px 88px;
+    background-position: 0 0, 33px 61px, 74px 25px, 15px 96px, 7px 14px;
+  }
+  .gallery-stage::before,
+  .gallery-stage::after {
+    width: 142vw;
+    clip-path: polygon(24% 0, 76% 0, 100% 100%, 0 100%);
+  }
+  .exhibition .orbit-viewport { background-position: center, center, calc(39% + var(--section-bg-x, 0px) + var(--paper-drift-x, 0px)) calc(50% + var(--section-bg-y, 0px) + var(--paper-drift-y, 0px)); }
+  .sticker-canvas { background-position: center, center, center, center, calc(24% + var(--section-bg-x, 0px) + var(--paper-drift-x, 0px)) calc(50% + var(--section-bg-y, 0px) + var(--paper-drift-y, 0px)); }
   .reflection-journal { background-size: 100% 100%, auto 80%; }
   .reflection-paper { background-size: 100% 100%, auto 100%; }
   .archive-panel { background-size: 100% 100%, 820px auto; }

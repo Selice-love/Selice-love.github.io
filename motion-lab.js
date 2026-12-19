@@ -94,6 +94,26 @@ function initializeSpiralGallery(works, categories, openLightbox) {
     else if (bottom > directory.scrollTop + directory.clientHeight) directory.scrollTop = bottom - directory.clientHeight;
   }
 
+  function fitCards() {
+    const viewportWidth = viewport.clientWidth;
+    const compact = viewportWidth < 600;
+    const maxWidth = compact ? 210 : 270;
+    const maxHeight = compact ? 150 : 185;
+
+    cards.forEach((card, index) => {
+      const work = items[index];
+      const ratio = work.width / work.height;
+      let width = maxWidth;
+      let height = width / ratio;
+      if (height > maxHeight) {
+        height = maxHeight;
+        width = height * ratio;
+      }
+      card.style.width = `${width.toFixed(2)}px`;
+      card.style.height = `${height.toFixed(2)}px`;
+    });
+  }
+
   function updateSelection(index) {
     if (active === index) return;
     const direction = active < 0 ? 0 : Math.sign(relativeTo(index, active));
@@ -131,21 +151,25 @@ function initializeSpiralGallery(works, categories, openLightbox) {
     const width = viewport.clientWidth;
     const height = viewport.clientHeight;
     if (!width || !height) return;
-    const spacing = Math.max(cards[0].offsetHeight + 24, height * .36);
+    fitCards();
+    const cardHeight = Math.max(...cards.map(card => card.offsetHeight));
+    const spacing = Math.max(118, cardHeight + 24, height * .36);
     cards.forEach((card, index) => {
       const relative = relativeTo(index, phase);
       const distance = Math.abs(relative);
-      if (distance > 2.5) {
+      if (distance > 3.5) {
         card.style.visibility = 'hidden';
         return;
       }
       card.style.visibility = 'visible';
-      const x = Math.sin(relative * .72) * Math.min(76, width * .1);
+      const x = Math.sin(relative * .65) * 42;
       const y = relative * spacing;
-      const scale = 1 - Math.min(.3, distance * .12);
-      card.style.transform = `translate3d(calc(-50% + ${x.toFixed(2)}px), calc(-50% + ${y.toFixed(2)}px), 0) scale(${scale.toFixed(3)})`;
+      const angle = relative * 24;
+      const scale = 1 - Math.min(1, distance * .12);
+      card.style.transform = `translate3d(calc(-50% + ${x.toFixed(2)}px), calc(-50% + ${y.toFixed(2)}px), 0) rotateY(${angle.toFixed(2)}deg) rotateZ(${(angle * -.16).toFixed(2)}deg) scale(${scale.toFixed(3)})`;
       card.style.opacity = String(1 - Math.min(.92, distance * .23));
-      card.style.zIndex = String(100 - Math.round(distance * 14));
+      card.style.zIndex = String(100 - Math.round(distance * 10));
+      card.style.filter = relative === 0 ? 'saturate(1)' : 'saturate(.72)';
     });
     updateSelection(wrap(Math.round(phase)));
   }
