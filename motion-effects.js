@@ -1,0 +1,159 @@
+'use strict';
+
+// The site uses native animations and scroll position; ordinary scrolling and
+// the original links remain usable if motion is unavailable or reduced.
+const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+let cardsObserver = null;
+
+function animateGalleryCards(cards) {
+  if (motionPreference.matches || !('IntersectionObserver' in window)) return;
+  if (!cardsObserver) {
+    cardsObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const card = entry.target;
+        observer.unobserve(card);
+        card.classList.remove('card-awaiting');
+        if (motionPreference.matches || typeof card.animate !== 'function') return;
+        card.animate([
+          { opacity: 0, transform: 'perspective(800px) translateY(35px) rotateX(12deg) scale(.91)' },
+          { opacity: 1, transform: 'perspective(800px) translateY(-3px) rotateX(-2deg) scale(1.015)', offset: .78 },
+          { opacity: 1, transform: 'none' }
+        ], { duration: 620, delay: Number(card.dataset.motionDelay || 0), easing: 'cubic-bezier(.18,.72,.25,1)', fill: 'backwards' });
+      });
+    }, { threshold: .12 });
+  }
+  cards.forEach((card, index) => {
+    card.classList.add('card-awaiting');
+    card.dataset.motionDelay = String((index % 3) * 68);
+    cardsObserver.observe(card);
+    card.addEventListener('focus', () => {
+      if (card.classList.contains('card-awaiting')) {
+        cardsObserver.unobserve(card);
+        card.classList.remove('card-awaiting');
+      }
+    }, { once: true });
+  });
+}
+
+function clearGalleryCardAnimations(cards) {
+  if (!cardsObserver) return;
+  cards.forEach(card => cardsObserver.unobserve(card));
+}
+
+function animateMotionImage(image) {
+  if (motionPreference.matches || typeof image.animate !== 'function') return;
+  image.getAnimations().forEach(effect => effect.cancel());
+  image.animate([
+    { opacity: .2, transform: 'translateX(22px) scale(1.055)', clipPath: 'inset(0 0 0 16%)' },
+    { opacity: 1, transform: 'translateX(0) scale(1)', clipPath: 'inset(0 0 0 0)' }
+  ], { duration: 430, easing: 'cubic-bezier(.18,.72,.25,1)' });
+}
+
+function initializePageMotion() {
+  const viewport = document.querySelector('#orbit-viewport');
+  const sparkLayer = document.querySelector('.cursor-sparks');
+  const hero = document.querySelector('.exhibition');
+  const grid = document.querySelector('#work-grid');
+  let lastSpark = null;
+  let lastSparkTime = 0;
+  let sparkIndex = 0;
+  let activeTilt = null;
+  let frame = 0;
+
+  function paintScroll() {
+    const maximum = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = maximum > 0 ? Math.max(0, Math.min(1, window.scrollY / maximum)) : 0;
+    document.documentElement.style.setProperty('--reading-progress', String(progress));
+    const heroProgress = Math.max(0, Math.min(1, -hero.getBoundingClientRect().top / hero.offsetHeight));
+    hero.style.setProperty('--hero-scroll', motionPreference.matches ? '0' : heroProgress.toFixed(3));
+    frame = 0;
+  }
+  function requestPaint() {
+    if (!frame) frame = requestAnimationFrame(paintScroll);
+  }
+  window.addEventListener('scroll', requestPaint, { passive: true });
+  window.addEventListener('resize', requestPaint);
+  paintScroll();
+
+  viewport.addEventListener('pointermove', event => {
+    if (motionPreference.matches || event.pointerType !== 'mouse' || viewport.classList.contains('is-dragging') || viewport.classList.contains('is-intro')) return;
+    const now = performance.now();
+    if (lastSpark && (now - lastSparkTime < 38 || Math.hypot(event.clientX - lastSpark.x, event.clientY - lastSpark.y) < 24)) return;
+    lastSpark = { x: event.clientX, y: event.clientY };
+    lastSparkTime = now;
+    if (sparkLayer.childElementCount >= 18) sparkLayer.firstElementChild.remove();
+    const rect = viewport.getBoundingClientRect();
+    const particle = document.createElement('span');
+    particle.className = `trail-spark trail-spark-${sparkIndex % 3}`;
+    particle.style.left = `${event.clientX - rect.left}px`;
+    particle.style.top = `${event.clientY - rect.top}px`;
+    particle.style.setProperty('--spark-x', `${(sparkIndex % 5 - 2) * 9}px`);
+    particle.style.setProperty('--spark-y', `${-19 - (sparkIndex % 4) * 6}px`);
+    particle.style.setProperty('--spark-angle', `${(sparkIndex % 5 - 2) * 29}deg`);
+    sparkIndex++;
+    sparkLayer.append(particle);
+    particle.addEventListener('animationend', () => particle.remove(), { once: true });
+    setTimeout(() => particle.remove(), 1000);
+  });
+  viewport.addEventListener('pointerleave', () => { lastSpark = null; });
+
+  function clearTilt() {
+    if (!activeTilt) return;
+    activeTilt.style.removeProperty('--tilt-x');
+    activeTilt.style.removeProperty('--tilt-y');
+    activeTilt.style.removeProperty('--glow-x');
+    activeTilt.style.removeProperty('--glow-y');
+    activeTilt = null;
+  }
+  grid.addEventListener('pointermove', event => {
+    if (motionPreference.matches || event.pointerType !== 'mouse') return;
+    const card = event.target.closest('.work-card');
+    if (!card) {
+      clearTilt();
+      return;
+    }
+    if (card !== activeTilt) clearTilt();
+    activeTilt = card;
+    const rect = card.getBoundingClientRect();
+    const x = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+    const y = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
+    card.style.setProperty('--tilt-x', `${(0.5 - y) * 9}deg`);
+    card.style.setProperty('--tilt-y', `${(x - .5) * 10}deg`);
+    card.style.setProperty('--glow-x', `${x * 100}%`);
+    card.style.setProperty('--glow-y', `${y * 100}%`);
+  });
+  grid.addEventListener('pointerleave', clearTilt);
+
+  const journalCount = document.querySelector('#journal-count');
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries, entryObserver) => {
+      if (!entries[0].isIntersecting) return;
+      entryObserver.disconnect();
+      if (motionPreference.matches) return;
+      const total = Number(journalCount.textContent);
+      let start = null;
+      function tick(time) {
+        if (motionPreference.matches) {
+          journalCount.textContent = String(total);
+          return;
+        }
+        if (start === null) start = time;
+        const fraction = Math.min(1, (time - start) / 950);
+        journalCount.textContent = String(Math.round(total * (1 - Math.pow(1 - fraction, 3))));
+        if (fraction < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }, { threshold: .4 });
+    observer.observe(journalCount);
+  }
+  motionPreference.addEventListener('change', () => {
+    clearTilt();
+    if (motionPreference.matches) {
+      if (cardsObserver) cardsObserver.disconnect();
+      document.querySelectorAll('.card-awaiting').forEach(card => card.classList.remove('card-awaiting'));
+      sparkLayer.replaceChildren();
+    }
+    requestPaint();
+  });
+}

@@ -306,6 +306,18 @@ function initializeExhibition(works, categories, openLightbox) {
       { opacity: 0, transform: 'translate(-50%, -42%) scale(.91)' },
       { opacity: 1, transform: 'translate(-50%, -50%) scale(1)' }
     ], { duration: 1200, delay: 1350, easing: 'cubic-bezier(.18,.68,.25,1)', fill: 'both' }));
+    title.querySelectorAll('.kinetic-word > span').forEach((letter, index) => {
+      introAnimations.push(letter.animate([
+        { opacity: 0, transform: 'translateY(48px) rotateX(-85deg) rotateZ(-8deg) scale(.78)' },
+        { opacity: 1, transform: 'translateY(-4px) rotateX(9deg) rotateZ(1deg) scale(1.03)', offset: .76 },
+        { opacity: 1, transform: 'translateY(0) rotateX(0deg) rotateZ(0deg) scale(1)' }
+      ], { duration: 750, delay: 1470 + index * 75, easing: 'cubic-bezier(.16,.74,.24,1)', fill: 'both' }));
+    });
+    const caption = title.querySelector('.kinetic-caption');
+    introAnimations.push(caption.animate([
+      { opacity: 0, transform: 'translateY(18px)', clipPath: 'inset(0 0 100% 0)' },
+      { opacity: 1, transform: 'translateY(0)', clipPath: 'inset(0 0 0 0)' }
+    ], { duration: 750, delay: 2070, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'both' }));
     viewport.querySelectorAll('.orbit-track').forEach(track => {
       introAnimations.push(track.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1250, delay: 2550, easing: 'ease-out', fill: 'both' }));
     });

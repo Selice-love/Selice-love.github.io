@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="style.css">
   <script src="works.js" defer></script>
   <script src="exhibition.js" defer></script>
+  <script src="motion-effects.js" defer></script>
   <script src="script.js" defer></script>
 </head>
 <body id="top">
@@ -43,16 +44,20 @@
         <div class="orbit-track orbit-track-inner" aria-hidden="true"></div>
         <div class="orbit-center">
           <p class="section-kicker orbit-kicker">SELICE'S SKETCHBOOK <img src="assets/sticker-star.svg" alt=""></p>
-          <h1 id="hero-title">收集灵感，<br><span>慢慢发光<span class="title-dot">。</span></span></h1>
+          <h1 id="hero-title" aria-label="Selice. 收集灵感，慢慢发光。">
+            <span class="kinetic-word" aria-hidden="true"><span>S</span><span>e</span><span>l</span><span>i</span><span>c</span><span>e</span><span class="kinetic-dot">.</span></span>
+            <span class="kinetic-caption">收集灵感，慢慢发光。</span>
+          </h1>
           <p class="orbit-intro"><span>工业设计手绘集训</span><span class="orbit-intro-divider" aria-hidden="true"> · </span><span><strong id="orbit-work-count">21</strong> 件精选作品</span></p>
           <span class="orbit-center-note">从线条、结构到色彩，让想法慢慢成形。</span>
         </div>
         <div class="orbit-stage" id="orbit-stage"></div>
+        <div class="cursor-sparks" aria-hidden="true"></div>
       </div>
       <div class="orbit-toolbar">
         <div class="orbit-context">
           <p class="orbit-detail" id="orbit-detail">精选 · 设计表现</p>
-          <p id="orbit-help">左右拖动旋转 · 点击查看作品</p>
+          <p id="orbit-help">左右拖动旋转 · 点击看图 · 向下探索</p>
         </div>
         <div class="orbit-controls" role="group" aria-label="环形展厅控制">
           <button class="orbit-prev" type="button" aria-label="上一件作品">←</button>
@@ -60,7 +65,7 @@
           <button class="orbit-next" type="button" aria-label="下一件作品">→</button>
           <button class="orbit-replay" type="button" aria-label="重播入场动画"><span aria-hidden="true">↻</span><span class="orbit-replay-label">重播</span></button>
         </div>
-        <a class="orbit-enter" href="#works">全部练习 <span aria-hidden="true">↘</span></a>
+        <a class="orbit-enter" href="#spotlight">开始探索 <span aria-hidden="true">↘</span></a>
       </div>
       <noscript><p>请启用 JavaScript 来浏览环形展厅。</p></noscript>
     </section>

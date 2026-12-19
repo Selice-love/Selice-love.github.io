@@ -66,10 +66,14 @@ function makeCard(work, collection) {
 function renderGallery(append = false) {
   const collection = matchingWorks();
   const start = append ? grid.childElementCount : 0;
-  if (!append) grid.replaceChildren();
+  if (!append) {
+    clearGalleryCardAnimations([...grid.children]);
+    grid.replaceChildren();
+  }
   const fragment = document.createDocumentFragment();
   collection.slice(start, visibleCount).forEach(work => fragment.append(makeCard(work, collection)));
   grid.append(fragment);
+  animateGalleryCards([...grid.children].slice(start));
   workCount.textContent = `共 ${collection.length} 件`;
   const remaining = collection.length - visibleCount;
   moreButton.parentElement.hidden = remaining <= 0;
@@ -116,6 +120,7 @@ function updateLightbox() {
   lightboxImage.src = work.src;
   lightboxImage.width = work.width;
   lightboxImage.height = work.height;
+  animateMotionImage(lightboxImage);
   lightboxBody.classList.toggle('is-long', work.height / work.width > 1.8);
   lightboxBody.scrollTop = 0;
   document.querySelector('#lightbox-full').href = work.src;
@@ -164,11 +169,14 @@ featurePreview.addEventListener('click', () => openLightbox(featuredWorks[select
 
 function selectFeature(index) {
   if (!featuredWorks.length) return;
-  selectedFeature = (index + featuredWorks.length) % featuredWorks.length;
+  const nextFeature = (index + featuredWorks.length) % featuredWorks.length;
+  const changed = nextFeature !== selectedFeature;
+  selectedFeature = nextFeature;
   const work = featuredWorks[selectedFeature];
   const image = featurePreview.querySelector('img');
   image.src = work.thumb || work.src;
   image.alt = work.alt;
+  if (changed) animateMotionImage(image);
   featurePreview.querySelector('.featured-caption > span').textContent = work.title;
   featurePreview.setAttribute('aria-label', `查看${work.title}`);
   Array.from(featureList.children).forEach((choice, choiceIndex) => choice.setAttribute('aria-pressed', String(choiceIndex === selectedFeature)));
@@ -218,13 +226,13 @@ for (let day = 1; day <= 31; day++) {
 document.querySelector('#journal-count').textContent = String(works.length);
 
 const navLinks = [...document.querySelectorAll('.nav-link')];
-const pageSections = ['works', 'journal', 'about'].map(id => document.getElementById(id));
+const pageSections = ['spotlight', 'works', 'journal', 'about'].map(id => document.getElementById(id)).filter(Boolean);
 let navFrame = 0;
 function updateNavigation() {
   const threshold = Math.max(130, window.innerHeight * .35);
   let active = '#top';
   pageSections.forEach(section => {
-    if (section.getBoundingClientRect().top <= threshold) active = `#${section.id}`;
+    if (section.getBoundingClientRect().top <= threshold) active = section.id === 'spotlight' ? '#works' : `#${section.id}`;
   });
   if (window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 5) active = '#about';
   navLinks.forEach(link => {
@@ -254,3 +262,5 @@ if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-mot
     reveal.observe(section);
   });
 }
+
+initializePageMotion();
