@@ -41,7 +41,7 @@ function initializeCurvedWall() {
   let velocity = 0;
   let drag = null;
   let frame = 0;
-  const spacing = 223;
+  const spacing = 168;
 
   function render() {
     const width = viewport.clientWidth;
@@ -159,8 +159,8 @@ function initializeDiscWheel() {
       let relative = index - active;
       if (relative > discs.length / 2) relative -= discs.length;
       if (relative < -discs.length / 2) relative += discs.length;
-      const x = relative * Math.min(210, w * .26);
-      const y = -relative * Math.min(155, h * .25);
+      const x = relative * Math.min(150, w * .19);
+      const y = -relative * Math.min(100, h * .22);
       const distance = Math.abs(relative);
       const scale = relative === 0 ? 1 : .72 - Math.min(distance - 1, 2) * .09;
       const rotation = relative * -32;
@@ -299,8 +299,8 @@ function initializeSpiralGallery() {
       let relative = index - active;
       if (relative > spiralWorks.length / 2) relative -= spiralWorks.length;
       if (relative < -spiralWorks.length / 2) relative += spiralWorks.length;
-      const y = relative * 190;
-      const x = Math.sin(relative * .65) * 58;
+      const y = relative * 118;
+      const x = Math.sin(relative * .65) * 42;
       const angle = relative * 24;
       const scale = 1 - Math.min(1, Math.abs(relative) * .12);
       const opacity = 1 - Math.min(.92, Math.abs(relative) * .23);

@@ -616,8 +616,8 @@ body::before { opacity: .18; background-image: url("assets/decor/kraft-paper.jpg
 .motion-lab-nav a:hover { background: #e8e1f4; color: var(--purple-dark); }
 .motion-study {
   position: relative;
-  min-height: 430px;
-  height: 470px;
+  min-height: 360px;
+  height: 390px;
   margin: 0;
   border: 1px solid #cfc5d8;
   border-radius: 8px;
@@ -667,8 +667,8 @@ body::before { opacity: .18; background-image: url("assets/decor/kraft-paper.jpg
   left: 0;
   top: 0;
   flex: none;
-  width: 210px;
-  height: 270px;
+  width: 155px;
+  height: 205px;
   padding: 7px;
   border: 0;
   border-radius: 3px;
@@ -690,19 +690,19 @@ body::before { opacity: .18; background-image: url("assets/decor/kraft-paper.jpg
 .wall-item.is-center { box-shadow: 0 22px 48px #493b6242; }
 
 /* 02 - disc wheel */
-.disc-study { min-height: 520px; background: #201f25; color: #f7f3ea; }
+.disc-study { min-height: 390px; height: 390px; background: #201f25; color: #f7f3ea; }
 .disc-layout { position: absolute; inset: 0; }
-.disc-copy { position: absolute; z-index: 15; left: 6%; bottom: 9%; width: 38%; }
+.disc-copy { position: absolute; z-index: 15; left: 5%; bottom: 8%; width: 34%; }
 .disc-count { margin: 0 0 8px; color: #bdb2d4; font-size: 10px; letter-spacing: .16em; }
-.disc-copy h4 { margin: 0; max-width: 440px; font: 650 clamp(31px,4.6vw,58px)/.98 var(--serif); letter-spacing: -.065em; }
+.disc-copy h4 { margin: 0; max-width: 280px; font: 650 clamp(24px,3.4vw,42px)/.98 var(--serif); letter-spacing: -.065em; }
 .disc-meta { margin: 14px 0 0; color: #cec9c1; font-size: 12px; }
-.disc-viewport { position: absolute; inset: 0 0 0 38%; overflow: hidden; cursor: ns-resize; touch-action: none; }
+.disc-viewport { position: absolute; inset: 0 0 0 34%; overflow: hidden; cursor: ns-resize; touch-action: none; }
 .disc-track { position: absolute; inset: 0; }
 .disc {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 290px;
+  width: clamp(150px, 19vw, 220px);
   aspect-ratio: 1;
   border: 0;
   border-radius: 50%;
@@ -729,9 +729,9 @@ body::before { opacity: .18; background-image: url("assets/decor/kraft-paper.jpg
 .disc::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: repeating-radial-gradient(circle,#fff0 0 3px,#ffffff16 4px 5px,#0000 6px 9px); pointer-events: none; }
 
 /* 03 - draggable stickers */
-.sticker-study { min-height: 540px; background: linear-gradient(135deg,#f6efde,#dfe5ed 48%,#eedacb); }
+.sticker-study { min-height: 390px; height: 390px; background: linear-gradient(135deg,#f6efde,#dfe5ed 48%,#eedacb); }
 .sticker-canvas { position: absolute; inset: 0; overflow: hidden; touch-action: pan-y; }
-.sticker-title { position: absolute; left: 10%; top: 24%; margin: 0; color: #4d4661; font: 700 clamp(52px,8vw,106px)/.86 var(--serif); letter-spacing: -.08em; pointer-events: none; transform: rotate(-3deg); }
+.sticker-title { position: absolute; left: 8%; top: 29%; margin: 0; color: #4d4661; font: 700 clamp(42px,6vw,82px)/.86 var(--serif); letter-spacing: -.08em; pointer-events: none; transform: rotate(-3deg); }
 .sticker-title em { color: var(--purple-dark); font-weight: 400; }
 .sticker {
   position: absolute;
@@ -747,21 +747,21 @@ body::before { opacity: .18; background-image: url("assets/decor/kraft-paper.jpg
   user-select: none;
 }
 .sticker.is-dragging { z-index: 100 !important; cursor: grabbing; filter: drop-shadow(0 18px 12px #4d415653); }
-.lemon-sticker { width: 116px; height: 116px; right: 14%; top: 20%; font-size: 78px; display: grid; place-items: center; transform: rotate(12deg); }
+.lemon-sticker { width: 86px; height: 86px; right: 10%; top: 18%; font-size: 58px; display: grid; place-items: center; transform: rotate(12deg); }
 .lemon-sticker span { display: block; }
-.tape-sticker { width: 170px; height: 210px; right: 20%; bottom: 7%; padding: 9px; background: #fffdf7; transform: rotate(7deg); border: 1px solid #ddd5c8; }
+.tape-sticker { width: 130px; height: 158px; right: 18%; bottom: 5%; padding: 7px; background: #fffdf7; transform: rotate(7deg); border: 1px solid #ddd5c8; }
 .tape-sticker img { width: 100%; height: 100%; object-fit: cover; }
-.heart-sticker { width: 90px; height: 90px; left: 6%; bottom: 9%; transform: rotate(-12deg); }
+.heart-sticker { width: 70px; height: 70px; left: 5%; bottom: 7%; transform: rotate(-12deg); }
 .heart-sticker img, .star-sticker img { width: 100%; height: 100%; }
-.star-sticker { width: 105px; height: 105px; right: 7%; bottom: 5%; transform: rotate(16deg); }
+.star-sticker { width: 78px; height: 78px; right: 5%; bottom: 4%; transform: rotate(16deg); }
 .sticker-main-button { position: absolute; z-index: 3; left: 50%; bottom: 11%; transform: translateX(-50%); padding: 13px 22px; border: 0; border-radius: 99px; color: white; background: var(--purple-dark); box-shadow: 0 9px 20px #4e3d9c35; transition: left .3s, right .3s, transform .3s; }
 
 /* 04 - spiral gallery */
-.spiral-study { min-height: 650px; background: linear-gradient(90deg,#efe7d8 0 58%,#ece6dc 58% 100%); }
+.spiral-study { min-height: 390px; height: 390px; background: linear-gradient(90deg,#efe7d8 0 58%,#ece6dc 58% 100%); }
 .spiral-layout { position: absolute; inset: 0; }
 .spiral-viewport { position: absolute; left: 0; top: 0; width: 58%; height: 100%; overflow: hidden; cursor: ns-resize; touch-action: none; }
 .spiral-track { position: absolute; inset: 0; }
-.spiral-card { position: absolute; left: 50%; top: 50%; width: 260px; height: 170px; border: 7px solid #fffdf7; background: #fff; box-shadow: 0 18px 36px #51465a38; will-change: transform, opacity, filter; overflow: hidden; }
+.spiral-card { position: absolute; left: 50%; top: 50%; width: 190px; height: 125px; border: 5px solid #fffdf7; background: #fff; box-shadow: 0 18px 36px #51465a38; will-change: transform, opacity, filter; overflow: hidden; }
 .spiral-card img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 .spiral-directory { position: absolute; z-index: 5; right: 5%; top: 18%; width: 32%; height: 68%; overflow: hidden; }
 .spiral-row { display: grid; grid-template-columns: 38px 1fr 24px; align-items: center; width: 100%; min-height: 54px; border: 0; border-bottom: 1px solid #bfb6aa; background: transparent; text-align: left; transition: min-height .35s, color .25s, background .25s; }
@@ -774,7 +774,7 @@ body::before { opacity: .18; background-image: url("assets/decor/kraft-paper.jpg
 .spiral-row.is-active .row-arrow { opacity: 1; }
 
 /* 05 - pixel title */
-.pixel-study { min-height: 440px; background: #17171b; color: #f8f6ef; }
+.pixel-study { min-height: 390px; height: 390px; background: #17171b; color: #f8f6ef; }
 .pixel-stage { position: absolute; inset: 0; display: grid; place-items: center; }
 .pixel-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .pixel-title { position: absolute; z-index: 3; left: 7%; right: 7%; bottom: 13%; display: flex; align-items: end; justify-content: space-between; margin: 0; pointer-events: none; }
@@ -783,7 +783,7 @@ body::before { opacity: .18; background-image: url("assets/decor/kraft-paper.jpg
 .pixel-replay { pointer-events: auto; width: 46px; height: 46px; flex: none; border: 1px solid #ffffff55; border-radius: 50%; color: white; background: #ffffff12; font-size: 20px; }
 
 /* 06 - infinite figure-eight ribbon */
-.ribbon-study { min-height: 560px; background: #ece3d2; }
+.ribbon-study { min-height: 390px; height: 390px; background: #ece3d2; }
 .ribbon-viewport { position: absolute; inset: 0; overflow: hidden; cursor: grab; touch-action: none; }
 .ribbon-viewport.is-dragging { cursor: grabbing; }
 .ribbon-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -803,33 +803,33 @@ body::before { opacity: .18; background-image: url("assets/decor/kraft-paper.jpg
     margin: -8px 0 2px;
   }
   .motion-lab-nav a { min-height: 38px; font-size: 10px; }
-  .motion-study { min-height: 430px; height: 470px; }
+  .motion-study { min-height: 360px; height: 370px; }
   .study-heading { top: 12px; left: 12px; }
   .study-heading > span { width: 36px; height: 36px; }
   .study-heading h3 { font-size: 17px; }
   .study-heading p { display: none; }
-  .curved-wall-track { height: 280px; }
-  .wall-item { width: 155px; height: 210px; }
-  .disc-study { min-height: 590px; }
+  .curved-wall-track { height: 240px; }
+  .wall-item { width: 112px; height: 150px; }
+  .disc-study { min-height: 420px; height: 420px; }
   .disc-copy { left: 7%; right: 7%; bottom: 7%; width: auto; }
   .disc-copy h4 { max-width: 280px; font-size: 38px; }
   .disc-viewport { inset: 14% 0 20% 0; }
-  .disc { width: 220px; }
-  .sticker-study { min-height: 520px; }
+  .disc { width: 150px; }
+  .sticker-study { min-height: 370px; height: 370px; }
   .sticker-title { left: 7%; top: 27%; font-size: 51px; }
   .lemon-sticker { width: 84px; height: 84px; right: 7%; top: 14%; font-size: 58px; }
   .tape-sticker { width: 122px; height: 155px; right: 9%; bottom: 8%; }
   .heart-sticker { width: 66px; height: 66px; left: 4%; bottom: 5%; }
   .star-sticker { width: 72px; height: 72px; right: 3%; bottom: 32%; }
-  .spiral-study { min-height: 610px; }
+  .spiral-study { min-height: 390px; height: 390px; }
   .spiral-viewport { width: 66%; }
-  .spiral-card { width: 210px; height: 145px; }
+  .spiral-card { width: 150px; height: 105px; }
   .spiral-directory { right: 2%; width: 31%; top: 20%; }
   .spiral-row { grid-template-columns: 22px 1fr 13px; min-height: 50px; }
   .spiral-row strong { font-size: 11px; }
   .spiral-row.is-active { min-height: 112px; }
-  .pixel-study { min-height: 390px; }
+  .pixel-study { min-height: 360px; height: 360px; }
   .pixel-title { bottom: 10%; }
   .pixel-replay { width: 38px; height: 38px; }
-  .ribbon-study { min-height: 480px; }
+  .ribbon-study { min-height: 360px; height: 360px; }
 }
