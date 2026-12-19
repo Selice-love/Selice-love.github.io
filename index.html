@@ -11,6 +11,7 @@
   <script src="works.js" defer></script>
   <script src="exhibition.js" defer></script>
   <script src="motion-effects.js" defer></script>
+  <script src="motion-lab.js" defer></script>
   <script src="script.js" defer></script>
 </head>
 <body id="top">
@@ -68,6 +69,96 @@
         <a class="orbit-enter" href="#spotlight">开始探索 <span aria-hidden="true">↘</span></a>
       </div>
       <noscript><p>请启用 JavaScript 来浏览环形展厅。</p></noscript>
+    </section>
+
+    <section class="motion-lab wrap" aria-labelledby="motion-lab-title">
+      <div class="section-heading motion-lab-heading">
+        <div>
+          <p class="section-kicker">SIX MOTION STUDIES</p>
+          <h2 id="motion-lab-title">交互实验室 <span class="heading-note">Motion Lab.</span></h2>
+        </div>
+        <p class="section-description">六种不同的浏览方式，<br>每一处都保留作品感。</p>
+      </div>
+
+      <article class="motion-study wall-study" id="curved-wall">
+        <header class="study-heading">
+          <span>01</span>
+          <div><p>CURVED PHOTO WALL · Halvor</p><h3>曲面照片墙</h3></div>
+        </header>
+        <div class="curved-wall-viewport" tabindex="0" aria-label="可拖动的曲面作品照片墙">
+          <div class="curved-wall-track"></div>
+        </div>
+      </article>
+
+      <article class="motion-study disc-study" id="disc-wheel">
+        <header class="study-heading">
+          <span>02</span>
+          <div><p>RECORD WHEEL · A24 / Ravi Klaassens</p><h3>滚轮换碟</h3></div>
+        </header>
+        <div class="disc-layout">
+          <div class="disc-copy">
+            <p class="disc-count" aria-live="polite"></p>
+            <h4 class="disc-title"></h4>
+            <p class="disc-meta"></p>
+          </div>
+          <div class="disc-viewport" aria-label="滚轮切换作品光盘">
+            <div class="disc-track"></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="motion-study sticker-study" id="free-stickers">
+        <header class="study-heading">
+          <span>03</span>
+          <div><p>FREEFORM STICKERS · Limoni Studio</p><h3>自由拖拽贴纸</h3></div>
+        </header>
+        <div class="sticker-canvas">
+          <div class="sticker-title">把灵感<br><em>贴出来</em></div>
+          <button class="sticker lemon-sticker" type="button" aria-label="拖动柠檬贴纸"><span>🍋</span></button>
+          <button class="sticker tape-sticker" type="button" aria-label="拖动胶带照片"><img src="assets/works/work-12-thumb.jpg" alt=""></button>
+          <button class="sticker heart-sticker" type="button" aria-label="拖动爱心贴纸"><img src="assets/sticker-heart.svg" alt=""></button>
+          <button class="sticker star-sticker" type="button" aria-label="拖动星星贴纸"><img src="assets/sticker-star.svg" alt=""></button>
+          <button class="sticker-main-button" type="button">开始创作 <span>↗</span></button>
+        </div>
+      </article>
+
+      <article class="motion-study spiral-study" id="spiral-gallery">
+        <header class="study-heading">
+          <span>04</span>
+          <div><p>SPIRAL GALLERY · Rovelle Studio</p><h3>螺旋画廊联动</h3></div>
+        </header>
+        <div class="spiral-layout">
+          <div class="spiral-viewport" tabindex="0" aria-label="上下拖动螺旋作品画廊">
+            <div class="spiral-track"></div>
+          </div>
+          <div class="spiral-directory" aria-label="作品目录"></div>
+        </div>
+      </article>
+
+      <article class="motion-study pixel-study" id="pixel-title">
+        <header class="study-heading">
+          <span>05</span>
+          <div><p>PIXEL ASSEMBLY · The Lonely Pixel</p><h3>像素聚字</h3></div>
+        </header>
+        <div class="pixel-stage">
+          <canvas class="pixel-canvas" aria-hidden="true"></canvas>
+          <h4 class="pixel-title" aria-label="收集灵感，慢慢发光">
+            <span>收集灵感，慢慢发光。</span>
+            <button type="button" class="pixel-replay" aria-label="重播像素聚字">↻</button>
+          </h4>
+        </div>
+      </article>
+
+      <article class="motion-study ribbon-study" id="infinite-ribbon">
+        <header class="study-heading">
+          <span>06</span>
+          <div><p>INFINITE LOOP · Kringle</p><h3>无限环形图带</h3></div>
+        </header>
+        <div class="ribbon-viewport" tabindex="0" aria-label="横向拖动无限环形作品图带">
+          <canvas class="ribbon-canvas" aria-hidden="true"></canvas>
+          <div class="ribbon-name" aria-live="polite"></div>
+        </div>
+      </article>
     </section>
 
     <div class="section-divider wrap" aria-hidden="true"><span></span><span class="divider-flower">✳</span><span></span></div>
