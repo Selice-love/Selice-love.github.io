@@ -7,6 +7,9 @@ function initializeExhibition(works, categories, openLightbox) {
   const playButton = document.querySelector('.orbit-play');
   const playIcon = playButton.firstElementChild;
   const playLabel = playButton.lastElementChild;
+  const replayButton = document.querySelector('.orbit-replay');
+  const replayIcon = replayButton.firstElementChild;
+  const replayLabel = replayButton.lastElementChild;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const selectedWorks = works.filter(work => work.category !== 'practice');
   const order = [25, 17, 11, 10, 1, 23, 8, 5, 12, 19, 14, 2, 9, 20, 16, 6, 3, 24, 13, 15, 22]
@@ -15,6 +18,7 @@ function initializeExhibition(works, categories, openLightbox) {
   ringWorks.push(...selectedWorks.filter(work => !order.includes(work.id)));
   const count = ringWorks.length;
   const cards = [];
+  const poses = [];
   let path = [];
   let pathLength = 0;
   let radiusX = 0;
@@ -22,7 +26,12 @@ function initializeExhibition(works, categories, openLightbox) {
   let inclination = 0;
   let phase = 0;
   let playing = !reducedMotion.matches;
-  let autoReady = reducedMotion.matches;
+  let autoReady = false;
+  let introActive = false;
+  let introAnimations = [];
+  let introRun = 0;
+  let layoutWidth = 0;
+  let layoutHeight = 0;
   let hoverCard = null;
   let focusCard = null;
   let focusViewport = false;
@@ -62,7 +71,6 @@ function initializeExhibition(works, categories, openLightbox) {
 
     const print = document.createElement('span');
     print.className = 'orbit-print';
-    print.style.setProperty('--enter-delay', `${index * 32}ms`);
     const image = document.createElement('img');
     image.src = work.wallThumb || work.thumb || work.src;
     image.alt = work.alt;
@@ -73,7 +81,13 @@ function initializeExhibition(works, categories, openLightbox) {
     arrow.textContent = '↗';
     arrow.setAttribute('aria-hidden', 'true');
     print.append(image, arrow);
-    card.append(print);
+    const back = document.createElement('span');
+    back.className = 'orbit-paper-back';
+    back.setAttribute('aria-hidden', 'true');
+    const stamp = document.createElement('span');
+    stamp.textContent = 'Selice.';
+    back.append(stamp);
+    card.append(print, back);
     card.addEventListener('pointerenter', event => {
       if (event.pointerType !== 'mouse' || drag) return;
       hoverCard = work;
@@ -85,7 +99,10 @@ function initializeExhibition(works, categories, openLightbox) {
     });
     card.addEventListener('focus', () => {
       focusCard = work;
-      if (card.matches(':focus-visible')) centerWork(index, false);
+      if (card.matches(':focus-visible')) {
+        finishEntrance();
+        centerWork(index, false);
+      }
       updateDetail();
     });
     card.addEventListener('blur', () => {
@@ -94,6 +111,7 @@ function initializeExhibition(works, categories, openLightbox) {
       wake();
     });
     card.addEventListener('click', () => {
+      finishEntrance();
       setPlaying(false);
       openLightbox(work, ringWorks);
     });
@@ -105,6 +123,10 @@ function initializeExhibition(works, categories, openLightbox) {
   function buildPath() {
     const width = viewport.clientWidth;
     const height = viewport.clientHeight;
+    if (width === layoutWidth && height === layoutHeight) return;
+    if (introActive) finishEntrance();
+    layoutWidth = width;
+    layoutHeight = height;
     const cardWidth = Math.max(86, Math.min(155, width * .13));
     radiusX = Math.max(65, width / 2 - cardWidth * .63 - 13);
     radiusY = Math.max(100, height / 2 - cardWidth * .68 - 14);
@@ -160,7 +182,8 @@ function initializeExhibition(works, categories, openLightbox) {
       const scale = .67 + depth * .45;
       const yaw = Math.sin(angle) * -23;
       const roll = Math.sin(angle) * -7 + (index % 3 - 1) * 1.5;
-      card.style.transform = `translate3d(calc(-50% + ${x.toFixed(2)}px), calc(-50% + ${y.toFixed(2)}px), 0) scale(${scale.toFixed(3)}) perspective(850px) rotateY(${yaw.toFixed(2)}deg) rotateZ(${roll.toFixed(2)}deg)`;
+      poses[index] = { x, y, scale, yaw, roll };
+      card.style.transform = flightTransform(x, y, scale, 0, yaw, roll);
       card.style.zIndex = String(Math.round(depth * 80) + 10);
       card.style.setProperty('--depth-opacity', String(.82 + depth * .18));
       if (depth > closestDepth) {
@@ -175,6 +198,82 @@ function initializeExhibition(works, categories, openLightbox) {
       viewport.dataset.frontWork = ringWorks[frontIndex].id;
       updateDetail();
     }
+  }
+
+  function flightTransform(x, y, scale, pitch, yaw, roll) {
+    return `translate3d(calc(-50% + ${x.toFixed(2)}px), calc(-50% + ${y.toFixed(2)}px), 0) scale(${scale.toFixed(3)}) perspective(850px) rotateX(${pitch.toFixed(2)}deg) rotateY(${yaw.toFixed(2)}deg) rotateZ(${roll.toFixed(2)}deg)`;
+  }
+
+  function finishEntrance() {
+    if (!introActive) return;
+    introActive = false;
+    introRun++;
+    introAnimations.forEach(effect => effect.cancel());
+    introAnimations = [];
+    viewport.classList.remove('is-intro');
+    replayButton.setAttribute('aria-label', '重播入场动画');
+    replayIcon.textContent = '↻';
+    replayLabel.textContent = '重播';
+    autoReady = true;
+    render();
+    wake();
+  }
+
+  function startEntrance(manual = false) {
+    if (introActive) finishEntrance();
+    if ((!manual && reducedMotion.matches) || typeof stage.animate !== 'function') {
+      autoReady = true;
+      wake();
+      return;
+    }
+    animation = null;
+    autoReady = false;
+    phase = 0;
+    render();
+    introActive = true;
+    const run = ++introRun;
+    viewport.classList.add('is-intro');
+    replayButton.setAttribute('aria-label', '跳过入场动画');
+    replayIcon.textContent = '»';
+    replayLabel.textContent = '跳过';
+    const width = viewport.clientWidth;
+    const height = viewport.clientHeight;
+    cards.forEach((card, index) => {
+      const pose = poses[index];
+      const sign = index % 2 === 0 ? 1 : -1;
+      const angle = Math.atan2(pose.y / radiusY, pose.x / radiusX) + sign * 2.2;
+      const startX = Math.cos(angle) * width * .76;
+      const startY = Math.sin(angle) * height * .73;
+      const curl = Math.sin(index * 2.4) * Math.min(105, width * .17);
+      const offsetX = startX * .19 - sign * curl;
+      const offsetY = startY * .21 + sign * 55;
+      const bendX = pose.x * .58 + sign * Math.min(width * .125, 105);
+      const bendY = pose.y * .58 - sign * Math.min(height * .22, 105);
+      const overshootX = pose.x * 1.045;
+      const overshootY = pose.y * 1.045;
+      const spin = sign * 360;
+      card.style.zIndex = String(30 + index);
+      const effect = card.animate([
+        { offset: 0, opacity: 0, transform: flightTransform(startX, startY, .46, 72 * sign, -170 * sign, 88 * sign), easing: 'cubic-bezier(.16,.58,.3,1)' },
+        { offset: .19, opacity: 1, transform: flightTransform(startX * .47, startY * .39, .94, -22 * sign, -25 * sign, 45 * sign), easing: 'cubic-bezier(.3,.1,.65,1)' },
+        { offset: .43, opacity: 1, transform: flightTransform(offsetX, offsetY, 1.23, 18 * sign, 145 * sign, -32 * sign), easing: 'cubic-bezier(.28,.22,.48,1)' },
+        { offset: .67, opacity: 1, transform: flightTransform(bendX, bendY, pose.scale * .95, -15 * sign, spin - 38 * sign, 16 * sign), easing: 'cubic-bezier(.17,.67,.22,1)' },
+        { offset: .87, opacity: 1, transform: flightTransform(overshootX, overshootY, pose.scale * 1.075, 4 * sign, spin + pose.yaw + 7 * sign, pose.roll - 3 * sign), easing: 'ease-out' },
+        { offset: 1, opacity: 1, transform: flightTransform(pose.x, pose.y, pose.scale, 0, spin + pose.yaw, pose.roll) }
+      ], { duration: 1900 + (index % 4) * 55, delay: index * 36, fill: 'both' });
+      introAnimations.push(effect);
+    });
+    const title = viewport.querySelector('.orbit-center');
+    introAnimations.push(title.animate([
+      { opacity: 0, transform: 'translate(-50%, -42%) scale(.91)' },
+      { opacity: 1, transform: 'translate(-50%, -50%) scale(1)' }
+    ], { duration: 850, delay: 820, easing: 'cubic-bezier(.18,.68,.25,1)', fill: 'both' }));
+    viewport.querySelectorAll('.orbit-track').forEach(track => {
+      introAnimations.push(track.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 800, delay: 1450, easing: 'ease-out', fill: 'both' }));
+    });
+    Promise.allSettled(introAnimations.map(effect => effect.finished)).then(() => {
+      if (run === introRun) finishEntrance();
+    });
   }
 
   function canAutoRotate() {
@@ -232,6 +331,7 @@ function initializeExhibition(works, categories, openLightbox) {
   }
 
   function step(direction) {
+    finishEntrance();
     setPlaying(false);
     const from = animation ? animation.to : phase;
     rotateTo((Math.round(from * count) + direction) / count);
@@ -239,7 +339,14 @@ function initializeExhibition(works, categories, openLightbox) {
 
   document.querySelector('.orbit-prev').addEventListener('click', () => step(1));
   document.querySelector('.orbit-next').addEventListener('click', () => step(-1));
-  playButton.addEventListener('click', () => setPlaying(!playing));
+  playButton.addEventListener('click', () => {
+    finishEntrance();
+    setPlaying(!playing);
+  });
+  replayButton.addEventListener('click', () => {
+    if (introActive) finishEntrance();
+    else startEntrance(true);
+  });
 
   viewport.addEventListener('focusin', () => { focusViewport = true; });
   viewport.addEventListener('focusout', event => {
@@ -252,6 +359,8 @@ function initializeExhibition(works, categories, openLightbox) {
     if (event.pointerType === 'mouse') hoverViewport = true;
   });
   viewport.addEventListener('pointerleave', () => {
+    viewport.style.setProperty('--studio-shift-x', '0px');
+    viewport.style.setProperty('--studio-shift-y', '0px');
     hoverViewport = false;
     hoverCard = null;
     updateDetail();
@@ -259,10 +368,19 @@ function initializeExhibition(works, categories, openLightbox) {
   });
   viewport.addEventListener('pointerdown', event => {
     if (!event.isPrimary || event.button !== 0) return;
+    if (introActive) {
+      finishEntrance();
+      return;
+    }
     animation = null;
     drag = { id: event.pointerId, x: event.clientX, y: event.clientY, phase, lastX: event.clientX, time: event.timeStamp, velocity: 0, moved: false };
   });
   viewport.addEventListener('pointermove', event => {
+    if (!drag && event.pointerType === 'mouse' && !reducedMotion.matches) {
+      const rect = viewport.getBoundingClientRect();
+      viewport.style.setProperty('--studio-shift-x', `${(event.clientX - rect.left - rect.width / 2) / rect.width * 19}px`);
+      viewport.style.setProperty('--studio-shift-y', `${(event.clientY - rect.top - rect.height / 2) / rect.height * 13}px`);
+    }
     if (!drag || drag.id !== event.pointerId) return;
     const deltaX = event.clientX - drag.x;
     const deltaY = event.clientY - drag.y;
@@ -307,7 +425,10 @@ function initializeExhibition(works, categories, openLightbox) {
   viewport.addEventListener('keydown', event => {
     if (event.key === 'ArrowLeft') step(1);
     else if (event.key === 'ArrowRight') step(-1);
-    else if (event.target === viewport && event.key === ' ') setPlaying(!playing);
+    else if (event.target === viewport && event.key === ' ') {
+      finishEntrance();
+      setPlaying(!playing);
+    }
     else return;
     event.preventDefault();
   });
@@ -319,13 +440,20 @@ function initializeExhibition(works, categories, openLightbox) {
   observer.observe(viewport);
   new ResizeObserver(buildPath).observe(viewport);
   reducedMotion.addEventListener('change', event => {
-    if (event.matches) setPlaying(false);
+    if (event.matches) {
+      finishEntrance();
+      setPlaying(false);
+    }
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && introActive) finishEntrance();
   });
   document.addEventListener('visibilitychange', wake);
   setPlaying(playing);
   buildPath();
-  window.setTimeout(() => {
+  if (!location.hash || location.hash === '#top') startEntrance();
+  else {
     autoReady = true;
     wake();
-  }, 1450);
+  }
 }

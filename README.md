@@ -1,6 +1,6 @@
 # Selice · 小小创作手帐
 
-个人工业设计手绘集训作品集。首页为环形交互展厅，精选彩色设计及线稿构思作品沿椭圆轨道旋转，支持拖动、暂停、逐件切换及高清预览。基础训练仍保留在完整作品集和集训日历。使用原生 HTML、CSS 和 JavaScript，适配桌面及移动端，无需安装依赖或构建。
+个人工业设计手绘集训作品集。首页为环形交互展厅，精选彩色设计及线稿构思作品以 3D 正反翻转的方式飞入并落到椭圆轨道，随后缓慢旋转。支持重播、跳过入场动画、拖动、暂停、逐件切换及高清预览，兼容系统减少动态效果偏好。基础训练仍保留在完整作品集和集训日历。使用原生 HTML、CSS 和 JavaScript，适配桌面及移动端，无需安装依赖或构建。
 
 ## 本地预览
 
@@ -28,3 +28,6 @@ python3 -m http.server 8000
 - 作品照片由 Selice 提供。
 - 纸张纹理 [Paper 001](https://ambientcg.com/view?id=Paper001)，ambientCG，CC0。
 - 手绘星星、爱心和铅笔贴图 [Doodle Icons](https://khushmeen.com/icons.html)，Khushmeen Sidhu，CC0。路径来自 [react-doodle-icons](https://github.com/agilek/react-doodle-icons)，贴图颜色为本站主题调整。
+
+- 牛皮纸纤维照片 [Paper 002](https://ambientcg.com/view?id=Paper002)，ambientCG，CC0，已缩小为适合网页的尺寸。
+- [Torn Paper 01](https://openclipart.org/detail/16900/torn-paper-01)、[Compass from Drawing Made Easy](https://openclipart.org/detail/357789/compass-from-drawing-made-easy)、[Geometric Projection](https://openclipart.org/detail/233719) 和 [Clean Sparkle Stars](https://openclipart.org/detail/343495/clean-sparkle-stars)，来自 [Openclipart](https://openclipart.org/faq)，CC0。

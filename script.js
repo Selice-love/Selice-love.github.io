@@ -239,3 +239,18 @@ window.addEventListener('scroll', () => {
   if (!navFrame) navFrame = window.requestAnimationFrame(updateNavigation);
 }, { passive: true });
 updateNavigation();
+
+if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const reveal = new IntersectionObserver((entries, observer) => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('is-revealed');
+      observer.unobserve(entry.target);
+    });
+  }, { rootMargin: '0px 0px -5% 0px', threshold: .06 });
+  document.querySelectorAll('.works .section-heading, .featured, .work-grid, .journal-layout, .about').forEach(section => {
+    if (section.getBoundingClientRect().top < window.innerHeight) return;
+    section.classList.add('scroll-reveal');
+    reveal.observe(section);
+  });
+}
