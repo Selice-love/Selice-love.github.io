@@ -29,33 +29,30 @@
 
   <main>
     <section class="exhibition wrap" aria-labelledby="hero-title">
-      <div class="exhibition-heading">
-        <div>
-          <p class="section-kicker exhibition-kicker">SELICE'S 2026 SKETCHBOOK <img src="assets/sticker-star.svg" alt=""></p>
-          <h1 id="hero-title">收集灵感，<span>慢慢发光<span class="title-dot">。</span></span></h1>
+      <div class="orbit-viewport" id="orbit-viewport" aria-label="环形交互作品展厅" aria-describedby="orbit-help" tabindex="0">
+        <div class="orbit-track" aria-hidden="true"></div>
+        <div class="orbit-track orbit-track-inner" aria-hidden="true"></div>
+        <div class="orbit-center">
+          <p class="section-kicker orbit-kicker">SELICE'S SKETCHBOOK <img src="assets/sticker-star.svg" alt=""></p>
+          <h1 id="hero-title">收集灵感，<br><span>慢慢发光<span class="title-dot">。</span></span></h1>
+          <p class="orbit-intro"><span>工业设计手绘集训</span><span class="orbit-intro-divider" aria-hidden="true"> · </span><span><strong id="orbit-work-count">21</strong> 件精选作品</span></p>
+          <span class="orbit-center-note">从线条、结构到色彩，让想法慢慢成形。</span>
         </div>
-        <div class="exhibition-intro">
-          <p>工业设计手绘集训 / <strong id="wall-work-count">25</strong> 件作品</p>
-          <p>从线条、结构到色彩，让想法慢慢成形。</p>
-        </div>
+        <div class="orbit-stage" id="orbit-stage"></div>
       </div>
-      <div class="wall-viewport" id="wall-viewport" aria-label="交互式作品墙" aria-describedby="wall-help" tabindex="0">
-        <div class="wall-stage" id="wall-stage"></div>
-      </div>
-      <div class="wall-toolbar">
-        <div class="wall-context">
-          <p class="wall-detail" id="wall-detail">所有练习 · 集训作品墙</p>
-          <p id="wall-help"><span class="wall-help-desktop">悬停探索 · 点击看图 · 放大后拖动</span><span class="wall-help-touch">点按看图 · 放大后拖动</span></p>
+      <div class="orbit-toolbar">
+        <div class="orbit-context">
+          <p class="orbit-detail" id="orbit-detail">精选 · 设计表现</p>
+          <p id="orbit-help">左右拖动旋转 · 点击查看作品</p>
         </div>
-        <div class="wall-controls" role="group" aria-label="作品墙缩放">
-          <button class="wall-zoom-out" type="button" aria-label="缩小" disabled>−</button>
-          <output id="wall-zoom" aria-live="polite">100%</output>
-          <button class="wall-zoom-in" type="button" aria-label="放大">+</button>
-          <button class="wall-reset" type="button" aria-label="重置到全景">全景</button>
+        <div class="orbit-controls" role="group" aria-label="环形展厅控制">
+          <button class="orbit-prev" type="button" aria-label="上一件作品">←</button>
+          <button class="orbit-play" type="button" aria-label="暂停自动旋转" aria-pressed="true"><span aria-hidden="true">Ⅱ</span><span class="orbit-play-label">暂停</span></button>
+          <button class="orbit-next" type="button" aria-label="下一件作品">→</button>
         </div>
-        <a class="wall-next" href="#works">进入作品集 <span aria-hidden="true">↘</span></a>
+        <a class="orbit-enter" href="#works">全部练习 <span aria-hidden="true">↘</span></a>
       </div>
-      <noscript><p>请启用 JavaScript 来浏览交互作品墙。</p></noscript>
+      <noscript><p>请启用 JavaScript 来浏览环形展厅。</p></noscript>
     </section>
 
     <div class="section-divider wrap" aria-hidden="true"><span></span><span class="divider-flower">✳</span><span></span></div>
