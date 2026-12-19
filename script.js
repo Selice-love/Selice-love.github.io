@@ -154,18 +154,7 @@ lightbox.addEventListener('keydown', event => {
   }
 });
 
-const heroWorks = ['work-17', 'work-12'].map(id => works.find(work => work.id === id)).filter(Boolean);
-document.querySelectorAll('.hero-photo').forEach(photo => {
-  const work = heroWorks[Number(photo.dataset.feature)];
-  if (!work) return;
-  const image = document.createElement('img');
-  image.src = work.thumb || work.src;
-  image.alt = work.alt;
-  photo.querySelector('.photo-image').append(image);
-  photo.querySelector('.photo-caption').textContent = work.title;
-  photo.setAttribute('aria-label', `查看${work.title}`);
-  photo.addEventListener('click', () => openLightbox(work, works));
-});
+initializeExhibition(works, categories, openLightbox);
 
 const featuredWorks = ['work-25', 'work-01', 'work-11', 'work-23'].map(id => works.find(work => work.id === id)).filter(Boolean);
 const featureList = document.querySelector('.featured-list');

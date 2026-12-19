@@ -9,6 +9,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="stylesheet" href="style.css">
   <script src="works.js" defer></script>
+  <script src="exhibition.js" defer></script>
   <script src="script.js" defer></script>
 </head>
 <body id="top">
@@ -17,7 +18,7 @@
     <div class="wrap header-inner">
       <a class="brand" href="#top" aria-label="Selice，返回首页"><span class="brand-flower" aria-hidden="true">✳</span> Selice<span class="brand-period">.</span></a>
       <nav class="navigation" aria-label="主导航">
-        <a class="nav-link is-active" href="#top" aria-current="location">首页</a>
+        <a class="nav-link is-active" href="#top" aria-current="location">展厅</a>
         <a class="nav-link" href="#works">作品集</a>
         <a class="nav-link" href="#journal">集训手帐</a>
         <a class="nav-link" href="#about">关于我</a>
@@ -27,31 +28,34 @@
   </header>
 
   <main>
-    <section class="hero wrap" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <p class="hero-kicker"><span class="kicker-line" aria-hidden="true"></span> SELICE'S CREATIVE DIARY</p>
-        <h1 id="hero-title">收集灵感，<br><span class="hero-accent">慢慢发光<span class="title-dot">。</span></span></h1>
-        <p class="hero-intro">你好呀，我是 Selice。<br>在这里收集工业设计手绘集训的每一次尝试，<br class="desktop-only">从线条、结构到色彩，让想法慢慢成形。</p>
-        <a class="primary-link" href="#works">翻开我的作品集 <span aria-hidden="true">↘</span></a>
-        <div class="hero-foot"><span class="little-star" aria-hidden="true">✦</span> 认真练习，也要记得开心。</div>
-      </div>
-      <div class="hero-visual" aria-label="集训作品精选">
-        <div class="collage-board">
-          <span class="board-grid" aria-hidden="true"></span>
-          <span class="board-orbit" aria-hidden="true"></span>
-          <span class="board-caption">SKETCHBOOK</span>
-          <button class="hero-photo hero-photo-back" type="button" data-feature="1" aria-label="查看精选作品">
-            <span class="photo-image"></span><span class="photo-caption"></span>
-          </button>
-          <button class="hero-photo hero-photo-front" type="button" data-feature="0" aria-label="查看精选作品">
-            <span class="photo-tape" aria-hidden="true"></span><span class="photo-image"></span><span class="photo-caption"></span>
-          </button>
-          <span class="hero-sticker" aria-hidden="true"><span class="sticker-star">✳</span><span>made<br>with<br>love!</span></span>
-          <img class="hero-doodle" src="assets/sticker-star.svg" alt="" aria-hidden="true">
-          <img class="hero-heart" src="assets/sticker-heart.svg" alt="" aria-hidden="true">
-          <span class="board-index" aria-hidden="true">✦</span>
+    <section class="exhibition wrap" aria-labelledby="hero-title">
+      <div class="exhibition-heading">
+        <div>
+          <p class="section-kicker exhibition-kicker">SELICE'S 2026 SKETCHBOOK <img src="assets/sticker-star.svg" alt=""></p>
+          <h1 id="hero-title">收集灵感，<span>慢慢发光<span class="title-dot">。</span></span></h1>
+        </div>
+        <div class="exhibition-intro">
+          <p>工业设计手绘集训 / <strong id="wall-work-count">25</strong> 件作品</p>
+          <p>从线条、结构到色彩，让想法慢慢成形。</p>
         </div>
       </div>
+      <div class="wall-viewport" id="wall-viewport" aria-label="交互式作品墙" aria-describedby="wall-help" tabindex="0">
+        <div class="wall-stage" id="wall-stage"></div>
+      </div>
+      <div class="wall-toolbar">
+        <div class="wall-context">
+          <p class="wall-detail" id="wall-detail">所有练习 · 集训作品墙</p>
+          <p id="wall-help"><span class="wall-help-desktop">悬停探索 · 点击看图 · 放大后拖动</span><span class="wall-help-touch">点按看图 · 放大后拖动</span></p>
+        </div>
+        <div class="wall-controls" role="group" aria-label="作品墙缩放">
+          <button class="wall-zoom-out" type="button" aria-label="缩小" disabled>−</button>
+          <output id="wall-zoom" aria-live="polite">100%</output>
+          <button class="wall-zoom-in" type="button" aria-label="放大">+</button>
+          <button class="wall-reset" type="button" aria-label="重置到全景">全景</button>
+        </div>
+        <a class="wall-next" href="#works">进入作品集 <span aria-hidden="true">↘</span></a>
+      </div>
+      <noscript><p>请启用 JavaScript 来浏览交互作品墙。</p></noscript>
     </section>
 
     <div class="section-divider wrap" aria-hidden="true"><span></span><span class="divider-flower">✳</span><span></span></div>
@@ -108,7 +112,7 @@
         <p>喜欢尝试新东西，享受把想法变成作品的过程。<br>这里是我的小小星球，会慢慢装满更多作品和灵感。</p>
         <a class="text-link" href="https://github.com/Selice-love" target="_blank" rel="noopener noreferrer">在 GitHub 上找到我 <span aria-hidden="true">↗</span></a>
       </div>
-      <div class="about-signature" aria-hidden="true">Selice<span>♡</span></div>
+      <div class="about-signature" aria-hidden="true">Selice<img src="assets/sticker-heart.svg" alt=""></div>
     </section>
   </main>
   <footer class="site-footer wrap"><span>© 2026 Selice · 我的小小星球</span><a href="#top">回到顶部 <span aria-hidden="true">↑</span></a></footer>
