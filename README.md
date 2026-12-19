@@ -1,20 +1,30 @@
-# Selice 的小小星球
+# Selice · 小小创作手帐
 
-一个轻盈、清新的个人作品集页面，包含作品分类筛选和 30 天学习手帐入口。页面使用原生 HTML、CSS 和 JavaScript，无构建步骤或第三方依赖。
+个人工业设计手绘集训作品集。使用原生 HTML、CSS 和 JavaScript，适配桌面及移动端，无需安装依赖或构建。
 
 ## 本地预览
 
-直接用浏览器打开 `index.html` 即可。
+直接使用浏览器打开 `index.html`，或在仓库根目录启动静态服务器：
+
+```sh
+python3 -m http.server 8000
+```
+
+然后访问 `http://localhost:8000/`。
+
+## 内容维护
+
+- 将新作品图与缩略图放进 `assets/works/`。
+- 在 `works.js` 中新增作品，填写独立 `id`、`title`、`category`、`src`、`thumb`、`alt` 及图片尺寸。类别为 `color`（彩色设计）、`sketch`（线稿构思）、`practice`（基础训练）。已知的作品落款按 `12.18` 形式填写 `date`，日期未知时填 `null`。
+- `script.js` 中的 `heroWorks` 和 `featuredWorks` 对应首页拼贴与精选索引。替换 ID 即可更新精选。
+- 12 月集训日历根据作品落款自动展示日期对应作品；未注明具体日期的作品仍可在作品集中找到。
 
 ## 发布到 GitHub Pages
 
-1. 将仓库命名为 `Selice-love.github.io` 并设为公开。
-2. 把本目录里的文件放在仓库根目录。
-3. 在仓库 **Settings → Pages** 中选择从 `main` 分支的根目录部署。
-4. 等待部署完成后访问 `https://selice-love.github.io/`。
+在仓库 Settings → Pages 中选择从 `main` 分支的根目录部署。提交并推送后访问 `https://selice-love.github.io/`。
 
-## 个性化
+## 素材来源
 
-- 在 `index.html` 中替换作品卡片标题、简介和指向的 GitHub 仓库链接。
-- 更新 30 天记录：将日期链接改为对应的学习日志，调整手帐进度和说明。
-- 修改“关于我”中的介绍、显示名称和页脚年份。
+- 作品照片由 Selice 提供。
+- 纸张纹理 [Paper 001](https://ambientcg.com/view?id=Paper001)，ambientCG，CC0。
+- 手绘星星、爱心和铅笔贴图 [Doodle Icons](https://khushmeen.com/icons.html)，Khushmeen Sidhu，CC0。路径来自 [react-doodle-icons](https://github.com/agilek/react-doodle-icons)，贴图颜色为本站主题调整。
