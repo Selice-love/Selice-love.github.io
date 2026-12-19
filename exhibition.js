@@ -32,6 +32,7 @@ function initializeExhibition(works, categories, openLightbox) {
   let introRun = 0;
   let layoutWidth = 0;
   let layoutHeight = 0;
+  let baseCardWidth = 0;
   let hoverCard = null;
   let focusCard = null;
   let focusViewport = false;
@@ -69,6 +70,8 @@ function initializeExhibition(works, categories, openLightbox) {
     card.setAttribute('aria-label', `查看${work.title}，${categories[work.category]}`);
     if (work.height > work.width * 1.1) card.classList.add('orbit-card-portrait');
 
+    const flipper = document.createElement('span');
+    flipper.className = 'orbit-flipper';
     const print = document.createElement('span');
     print.className = 'orbit-print';
     const image = document.createElement('img');
@@ -87,10 +90,12 @@ function initializeExhibition(works, categories, openLightbox) {
     const stamp = document.createElement('span');
     stamp.textContent = 'Selice.';
     back.append(stamp);
-    card.append(print, back);
+    flipper.append(print, back);
+    card.append(flipper);
     card.addEventListener('pointerenter', event => {
       if (event.pointerType !== 'mouse' || drag) return;
       hoverCard = work;
+      prepareHoverPose(card, index);
       updateDetail();
     });
     card.addEventListener('pointerleave', () => {
@@ -102,6 +107,7 @@ function initializeExhibition(works, categories, openLightbox) {
       if (card.matches(':focus-visible')) {
         finishEntrance();
         centerWork(index, false);
+        prepareHoverPose(card, index);
       }
       updateDetail();
     });
@@ -128,6 +134,7 @@ function initializeExhibition(works, categories, openLightbox) {
     layoutWidth = width;
     layoutHeight = height;
     const cardWidth = Math.max(86, Math.min(155, width * .13));
+    baseCardWidth = cardWidth;
     radiusX = Math.max(65, width / 2 - cardWidth * .63 - 13);
     radiusY = Math.max(100, height / 2 - cardWidth * .68 - 14);
     inclination = width > 700 ? -.11 : -.025;
@@ -186,6 +193,7 @@ function initializeExhibition(works, categories, openLightbox) {
       card.style.transform = flightTransform(x, y, scale, 0, yaw, roll);
       card.style.zIndex = String(Math.round(depth * 80) + 10);
       card.style.setProperty('--depth-opacity', String(.82 + depth * .18));
+      if (hoverCard === ringWorks[index] || focusCard === ringWorks[index]) prepareHoverPose(card, index);
       if (depth > closestDepth) {
         closestDepth = depth;
         nearest = index;
@@ -198,6 +206,36 @@ function initializeExhibition(works, categories, openLightbox) {
       viewport.dataset.frontWork = ringWorks[frontIndex].id;
       updateDetail();
     }
+  }
+
+  // The card stays in its original orbit position while its faces flip and enlarge.
+  // Offset the enlarged print inward near an edge so none of the drawing is cut off.
+  function prepareHoverPose(card, index) {
+    const pose = poses[index];
+    if (!pose) return;
+    const work = ringWorks[index];
+    const portrait = card.classList.contains('orbit-card-portrait');
+    const hoverScale = Math.min(2.15, 1.68 / pose.scale);
+    const finalScale = pose.scale * hoverScale;
+    const halfWidth = baseCardWidth * (portrait ? .67 : 1) * finalScale / 2;
+    const halfHeight = baseCardWidth * (portrait ? .99 : .75) * finalScale / 2;
+    const limitX = Math.max(0, layoutWidth / 2 - halfWidth - 16);
+    const limitY = Math.max(0, layoutHeight / 2 - halfHeight - 16);
+    const targetX = Math.min(limitX, Math.max(-limitX, pose.x));
+    const targetY = Math.min(limitY, Math.max(-limitY, pose.y - 13));
+    const deltaX = targetX - pose.x;
+    const deltaY = targetY - pose.y;
+    const roll = pose.roll * Math.PI / 180;
+    const yaw = pose.yaw * Math.PI / 180;
+    const shiftX = (deltaX * Math.cos(roll) + deltaY * Math.sin(roll)) / (pose.scale * Math.cos(yaw));
+    const shiftY = (-deltaX * Math.sin(roll) + deltaY * Math.cos(roll)) / pose.scale;
+    card.style.setProperty('--hover-scale', hoverScale.toFixed(3));
+    card.style.setProperty('--hover-shift-x', `${shiftX.toFixed(2)}px`);
+    card.style.setProperty('--hover-shift-y', `${shiftY.toFixed(2)}px`);
+    card.style.setProperty('--hover-yaw', `${(-pose.yaw).toFixed(2)}deg`);
+    card.style.setProperty('--hover-roll', `${(-pose.roll).toFixed(2)}deg`);
+    const image = card.querySelector('img');
+    if (work.thumb && image.getAttribute('src') !== work.thumb) image.src = work.thumb;
   }
 
   function flightTransform(x, y, scale, pitch, yaw, roll) {

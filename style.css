@@ -268,6 +268,19 @@ h2 { margin: 0; font: 700 clamp(32px, 4vw, 52px)/1.2 var(--serif); letter-spacin
   will-change: transform;
   transform-style: preserve-3d;
 }
+/* Render the paper at twice its resting size to keep the enlarged view crisp. */
+.orbit-flipper {
+  display: block;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 200%;
+  height: 200%;
+  transform-style: preserve-3d;
+  transform: translate3d(-50%,-50%,0) scale(.5) rotateY(0deg) rotateZ(0deg);
+  transition: transform .7s cubic-bezier(.24,.72,.25,1);
+  pointer-events: none;
+}
 .orbit-card-portrait { width: calc(var(--orbit-card-width, 160px) * .67); height: calc(var(--orbit-card-width, 160px) * .99); }
 .orbit-print {
   display: grid;
@@ -276,30 +289,33 @@ h2 { margin: 0; font: 700 clamp(32px, 4vw, 52px)/1.2 var(--serif); letter-spacin
   min-height: 0;
   position: relative;
   place-items: center;
-  padding: 5px;
-  border: 1px solid #dddad1;
-  border-radius: 2px;
+  padding: 10px;
+  border: 2px solid #dddad1;
+  border-radius: 4px;
   background: #fffefa;
-  box-shadow: 0 7px 16px #4e435329;
+  box-shadow: 0 14px 32px #4e435329;
   opacity: var(--depth-opacity, 1);
   transition: transform .32s cubic-bezier(.2,.7,.23,1), box-shadow .3s, border-color .25s;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
 .orbit-card img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; pointer-events: none; }
-.orbit-card-arrow { position: absolute; display: grid; place-items: center; top: 7px; right: 7px; width: 24px; height: 24px; border-radius: 50%; color: var(--purple-dark); background: #fffefaeb; font: 500 15px/1 var(--sans); opacity: 0; transform: scale(.7); transition: opacity .2s, transform .25s; pointer-events: none; }
-.orbit-card.is-front .orbit-print { border-color: #9b88d0; box-shadow: 0 13px 30px #5b478644; }
+.orbit-card-arrow { position: absolute; display: grid; place-items: center; top: 14px; right: 14px; width: 40px; height: 40px; border-radius: 50%; color: var(--purple-dark); background: #fffefaeb; font: 500 26px/1 var(--sans); opacity: 0; transform: scale(.7); transition: opacity .2s, transform .25s; pointer-events: none; }
+.orbit-card.is-front .orbit-print { border-color: #9b88d0; box-shadow: 0 26px 60px #5b478644; }
 .orbit-card:focus-visible { z-index: 120 !important; outline: none; }
-.orbit-card:focus-visible .orbit-print { outline: 2px solid var(--purple-dark); outline-offset: 3px; transform: translateY(-8px) scale(1.17); opacity: 1; }
+.orbit-card:focus-visible .orbit-print { outline: 2px solid var(--purple-dark); outline-offset: 3px; opacity: 1; }
+.orbit-card:focus-visible .orbit-flipper { transform: translate3d(calc(-50% + var(--hover-shift-x,0px)),calc(-50% + var(--hover-shift-y,-10px)),0) scale(calc(var(--hover-scale,1.5) * .5)) rotateY(calc(360deg + var(--hover-yaw,0deg))) rotateZ(var(--hover-roll,0deg)); }
 .orbit-card:focus-visible .orbit-card-arrow { opacity: 1; transform: scale(1); }
 @media (hover: hover) and (pointer: fine) {
   .orbit-card:hover { z-index: 120 !important; }
-  .orbit-card:hover .orbit-print { transform: translateY(-8px) scale(1.16); opacity: 1; border-color: #9683c9; box-shadow: 0 18px 30px #58456f55; }
+  .orbit-viewport:not(.is-intro):not(.is-dragging) .orbit-card:hover .orbit-flipper { transform: translate3d(calc(-50% + var(--hover-shift-x,0px)),calc(-50% + var(--hover-shift-y,-10px)),0) scale(calc(var(--hover-scale,1.5) * .5)) rotateY(calc(360deg + var(--hover-yaw,0deg))) rotateZ(var(--hover-roll,0deg)); }
+  .orbit-card:hover .orbit-print { opacity: 1; border-color: #9683c9; box-shadow: 0 24px 45px #58456f45; }
   .orbit-card:hover .orbit-card-arrow { opacity: 1; transform: scale(1); }
-  .orbit-viewport.is-dragging .orbit-card:hover .orbit-print { transform: none; opacity: var(--depth-opacity); }
+  .orbit-viewport.is-dragging .orbit-card:hover .orbit-print { opacity: var(--depth-opacity); }
   .orbit-viewport.is-dragging .orbit-card:hover .orbit-card-arrow { opacity: 0; }
 }
 .orbit-viewport.is-dragging, .orbit-viewport.is-dragging .orbit-card { cursor: grabbing; }
+.orbit-viewport.is-intro .orbit-flipper, .orbit-viewport.is-dragging .orbit-flipper { transform: translate3d(-50%,-50%,0) scale(.5) rotateY(0deg) rotateZ(0deg); transition: none; }
 .orbit-toolbar { display: grid; grid-template-columns: 1fr auto 1fr; gap: 20px; align-items: center; padding-top: 5px; }
 .orbit-context { min-width: 0; }
 .orbit-context p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
@@ -326,8 +342,8 @@ h2 { margin: 0; font: 700 clamp(32px, 4vw, 52px)/1.2 var(--serif); letter-spacin
   .orbit-intro { display: grid; gap: 1px; margin: 12px 0 0; font-size: 10px; }
   .orbit-intro-divider { display: none; }
   .orbit-center-note { display: none; }
-  .orbit-print { padding: 3px; }
-  .orbit-card-arrow { width: 19px; height: 19px; font-size: 12px; top: 4px; right: 4px; }
+  .orbit-print { padding: 6px; }
+  .orbit-card-arrow { width: 38px; height: 38px; font-size: 24px; top: 8px; right: 8px; }
   .orbit-toolbar { grid-template-columns: 1fr auto; gap: 10px; padding-top: 10px; }
   .orbit-context { grid-column: 1 / -1; }
   .orbit-context .orbit-detail { font-size: 12px; }
@@ -342,22 +358,21 @@ h2 { margin: 0; font: 700 clamp(32px, 4vw, 52px)/1.2 var(--serif); letter-spacin
   display: grid;
   place-items: center;
   overflow: hidden;
-  border: 1px solid #d8cfc2;
-  border-radius: 2px;
+  border: 2px solid #d8cfc2;
+  border-radius: 4px;
   background: linear-gradient(#e8e0d649 1px,transparent 1px), #fbf6ea url("assets/paper-texture.jpg");
-  background-size: 100% 13px, 250px;
+  background-size: 100% 26px, 500px;
   box-shadow: 0 8px 15px #5a46572c;
   transform: rotateY(180deg);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   pointer-events: none;
 }
-.orbit-paper-back span { font: italic 500 clamp(14px,2.1vw,29px)/1 var(--serif); color: #8473b2; transform: rotate(-7deg); }
+.orbit-paper-back span { font: italic 500 clamp(28px,4.2vw,58px)/1 var(--serif); color: #8473b2; transform: rotate(-7deg); }
 .orbit-paper-back::before { content: ""; position: absolute; top: 10%; right: 9%; width: 17%; aspect-ratio: 1; background: url("assets/sticker-star.svg") center / contain no-repeat; opacity: .66; }
 .orbit-viewport.is-intro .orbit-center { z-index: 15; }
 .orbit-viewport.is-intro .orbit-print { opacity: 1; }
 .orbit-viewport.is-intro .orbit-card { cursor: default; }
-.orbit-viewport.is-intro .orbit-card:hover .orbit-print { transform: none; }
 .orbit-viewport.is-intro .orbit-card:hover .orbit-card-arrow { opacity: 0; }
 .orbit-controls .orbit-replay { width: 57px; gap: 4px; font-size: 17px; border-left: 1px solid var(--line); border-radius: 0 99px 99px 0; }
 .orbit-replay-label { font-size: 10px; line-height: 1; }
@@ -454,4 +469,60 @@ body::before { opacity: .18; background-image: url("assets/decor/kraft-paper.jpg
   .work-media::before { inset: 2px; --frame-length: 7px; opacity: .64; }
   .featured-preview { padding: 4px; outline-offset: 2px; }
   .featured-preview::before { inset: 6px; --frame-length: 11px; }
+}
+
+/* Tiny paper stickers sit across the mounting edges like a sketchbook. */
+.archive-panel::after {
+  content: "";
+  position: absolute;
+  top: -16px;
+  right: 26px;
+  width: 39px;
+  height: 35px;
+  background: #f5e8cb url("assets/decor/sparkles.svg") center / 22px no-repeat;
+  border: 1px solid #d9c6a1;
+  border-radius: 35% 16% 30% 15%;
+  box-shadow: 1px 2px 4px #6b526122;
+  transform: rotate(8deg);
+  pointer-events: none;
+  z-index: 3;
+}
+.work-card::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  top: -9px;
+  right: 11px;
+  width: 25px;
+  height: 25px;
+  background: #eee4fb url("assets/sticker-star.svg") center / 65% no-repeat;
+  border: 1px solid #d4c6e6;
+  border-radius: 48% 43% 50% 44%;
+  box-shadow: 1px 2px 4px #6b526122;
+  transform: rotate(10deg);
+  pointer-events: none;
+}
+.work-card:nth-child(3n + 2)::after {
+  top: -7px;
+  left: 18px;
+  right: auto;
+  width: 37px;
+  height: 15px;
+  background: #ebd6a4 url("assets/decor/torn-paper.svg") center / cover no-repeat;
+  background-blend-mode: multiply;
+  border: 0;
+  border-radius: 1px;
+  clip-path: polygon(2% 0,100% 4%,96% 20%,100% 38%,95% 57%,100% 80%,96% 100%,0 96%,4% 77%,0 59%,4% 39%,0 20%);
+  transform: rotate(-9deg);
+}
+.work-card:nth-child(3n)::after {
+  background-color: #f7e7e4;
+  background-image: url("assets/sticker-heart.svg");
+  border-color: #e2c5c9;
+  transform: rotate(-10deg);
+}
+@media (max-width: 760px) {
+  .archive-panel::after { width: 30px; height: 27px; top: -13px; right: 17px; background-size: 17px; }
+  .work-card::after { top: -6px; right: 7px; width: 19px; height: 19px; }
+  .work-card:nth-child(3n + 2)::after { top: -5px; left: 13px; width: 28px; height: 11px; }
 }
