@@ -50,6 +50,78 @@ function animateMotionImage(image) {
   ], { duration: 430, easing: 'cubic-bezier(.18,.72,.25,1)' });
 }
 
+function initializeChapterMotion() {
+  if (!('IntersectionObserver' in window) || typeof Element.prototype.animate !== 'function') return;
+
+  const headings = document.querySelectorAll('.collection-heading, .reflection-heading, .works .section-heading');
+  const dividers = document.querySelectorAll('.section-divider');
+  const stickerCanvas = document.querySelector('.sticker-canvas');
+  const activeAnimations = new Set();
+
+  function play(element, keyframes, options) {
+    const animation = element.animate(keyframes, options);
+    activeAnimations.add(animation);
+    animation.addEventListener('finish', () => activeAnimations.delete(animation), { once: true });
+    animation.addEventListener('cancel', () => activeAnimations.delete(animation), { once: true });
+  }
+
+  const observer = new IntersectionObserver((entries, entryObserver) => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      const element = entry.target;
+      entryObserver.unobserve(element);
+      if (motionPreference.matches) return;
+
+      if (element === stickerCanvas) {
+        element.querySelectorAll('.sticker-art').forEach((art, index) => {
+          const rotation = getComputedStyle(art).getPropertyValue('--rotation').trim() || '0deg';
+          play(art, [
+            { opacity: 0, transform: `translate(0, -43px) rotate(calc(${rotation} - 23deg)) scale(.72)` },
+            { opacity: 1, transform: `translate(0, 4px) rotate(calc(${rotation} + 7deg)) scale(1.06)`, offset: .72 },
+            { opacity: 1, transform: `rotate(${rotation})` }
+          ], { duration: 690, delay: (index % 6) * 75, easing: 'cubic-bezier(.17,.73,.24,1)', fill: 'backwards' });
+        });
+      } else if (element.classList.contains('section-divider')) {
+        element.querySelectorAll('span:not(.divider-flower)').forEach(line => {
+          play(line, [
+            { opacity: .25, transform: 'scaleX(0)' },
+            { opacity: 1, transform: 'scaleX(1)' }
+          ], { duration: 900, easing: 'cubic-bezier(.19,1,.22,1)' });
+        });
+        play(element.querySelector('.divider-flower'), [
+          { opacity: 0, transform: 'rotate(-145deg) scale(.35)' },
+          { opacity: 1, transform: 'rotate(12deg) scale(1.18)', offset: .78 },
+          { opacity: 1, transform: 'none' }
+        ], { duration: 900, easing: 'cubic-bezier(.19,1,.22,1)' });
+      } else {
+        const parts = element.querySelectorAll('.section-kicker, h2, .section-description, .reflection-stat');
+        parts.forEach((part, index) => {
+          play(part, [
+            { opacity: 0, transform: 'translateY(22px) rotate(-2deg)' },
+            { opacity: 1, transform: 'none' }
+          ], { duration: 700, delay: index * 95, easing: 'cubic-bezier(.16,.76,.23,1)', fill: 'backwards' });
+        });
+      }
+    });
+  }, { threshold: .12 });
+
+  headings.forEach(heading => observer.observe(heading));
+  dividers.forEach(divider => observer.observe(divider));
+  if (stickerCanvas) {
+    observer.observe(stickerCanvas);
+    // Dragging or keyboard focus always takes precedence over the landing effect.
+    const releaseSticker = event => {
+      const art = event.target.closest('.sticker')?.querySelector('.sticker-art');
+      if (art) art.getAnimations().filter(animation => activeAnimations.has(animation)).forEach(animation => animation.cancel());
+    };
+    stickerCanvas.addEventListener('pointerdown', releaseSticker);
+    stickerCanvas.addEventListener('focusin', releaseSticker);
+  }
+  motionPreference.addEventListener('change', () => {
+    if (motionPreference.matches) activeAnimations.forEach(animation => animation.cancel());
+  });
+}
+
 function initializePageMotion() {
   const viewport = document.querySelector('#orbit-viewport');
   const sparkLayer = document.querySelector('.cursor-sparks');
@@ -156,4 +228,5 @@ function initializePageMotion() {
     }
     requestPaint();
   });
+  initializeChapterMotion();
 }

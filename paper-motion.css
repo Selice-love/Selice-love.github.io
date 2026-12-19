@@ -1,0 +1,200 @@
+/* Ink traces, paper folds and drifting edge grain surround each major panel. */
+.paper-motion-positioned { position: relative; }
+
+.paper-motion-panel {
+  isolation: isolate;
+  --paper-frame-ink: #9a81ae;
+  --paper-frame-light: #fffaf2;
+  --paper-frame-glint: #aa89cb;
+  --paper-frame-fold: #c5a6ba;
+  --paper-drift-x: 0px;
+  --paper-drift-y: 0px;
+}
+
+.paper-motion-frame {
+  position: absolute;
+  display: block;
+  inset: 5px;
+  z-index: 6;
+  border-radius: inherit;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.paper-motion-outline {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: visible;
+}
+
+.paper-motion-outline rect {
+  fill: none;
+  stroke-width: 1.7;
+  vector-effect: non-scaling-stroke;
+}
+
+.paper-motion-ink {
+  stroke: var(--paper-frame-ink);
+  opacity: .47;
+  stroke-dasharray: 1;
+}
+
+.paper-motion-highlight {
+  stroke: var(--paper-frame-glint);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: .12 .88;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+
+.paper-motion-entered .paper-motion-ink {
+  animation: paper-ink-draw 1.85s cubic-bezier(.21,.62,.27,1) both;
+}
+
+.paper-motion-entered .paper-motion-highlight {
+  animation: paper-ink-sweep 8s 1.15s linear infinite;
+  animation-play-state: paused;
+}
+
+.paper-motion-visible .paper-motion-highlight {
+  animation-play-state: running;
+}
+
+@keyframes paper-ink-draw {
+  from { stroke-dashoffset: 1; opacity: .2; }
+  to { stroke-dashoffset: 0; opacity: .53; }
+}
+
+@keyframes paper-ink-sweep {
+  0% { stroke-dashoffset: 1; opacity: 0; }
+  10%, 68% { opacity: .86; }
+  88%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+
+.paper-motion-edge {
+  display: block;
+  position: absolute;
+  opacity: .4;
+  background:
+    linear-gradient(var(--paper-frame-light), transparent),
+    url("assets/decor/kraft-paper.jpg");
+  background-size: 100% 100%, 150px auto;
+  background-position: center, calc(50% + var(--paper-drift-x)) calc(50% + var(--paper-drift-y));
+  border-radius: 2px;
+  transition: opacity .45s ease;
+}
+
+.paper-motion-edge-top,
+.paper-motion-edge-bottom {
+  left: 15px;
+  right: 15px;
+  height: 4px;
+  transform-origin: left center;
+}
+
+.paper-motion-edge-top { top: 1px; }
+.paper-motion-edge-bottom { bottom: 1px; transform-origin: right center; }
+
+.paper-motion-edge-left,
+.paper-motion-edge-right {
+  top: 15px;
+  bottom: 15px;
+  width: 4px;
+  transform-origin: center bottom;
+}
+
+.paper-motion-edge-left { left: 1px; }
+.paper-motion-edge-right { right: 1px; transform-origin: center top; }
+
+.paper-motion-entered .paper-motion-edge-top,
+.paper-motion-entered .paper-motion-edge-bottom {
+  animation: paper-edge-open-horizontal 1s .18s cubic-bezier(.16,.78,.25,1) both;
+}
+
+.paper-motion-entered .paper-motion-edge-left,
+.paper-motion-entered .paper-motion-edge-right {
+  animation: paper-edge-open-vertical 1s .38s cubic-bezier(.16,.78,.25,1) both;
+}
+
+@keyframes paper-edge-open-horizontal {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes paper-edge-open-vertical {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+
+.paper-motion-fold {
+  position: absolute;
+  display: block;
+  width: 20px;
+  height: 20px;
+  background:
+    linear-gradient(134deg, var(--paper-frame-light) 15%, transparent 47%, var(--paper-frame-fold) 52%, transparent 85%),
+    url("assets/decor/kraft-paper.jpg");
+  background-size: 100% 100%, 108px auto;
+  background-position: center, calc(50% + var(--paper-drift-x)) calc(50% + var(--paper-drift-y));
+  clip-path: polygon(0 0, 100% 0, 83% 19%, 61% 44%, 42% 61%, 18% 83%, 0 100%);
+  filter: drop-shadow(0 1px 1px #71586d40);
+  opacity: .73;
+  transform-origin: center;
+  transform: rotate(var(--paper-fold-angle));
+}
+
+.paper-motion-fold-tl { top: 0; left: 0; --paper-fold-angle: 0deg; }
+.paper-motion-fold-tr { top: 0; right: 0; --paper-fold-angle: 90deg; }
+.paper-motion-fold-br { bottom: 0; right: 0; --paper-fold-angle: 180deg; }
+.paper-motion-fold-bl { bottom: 0; left: 0; --paper-fold-angle: 270deg; }
+
+.paper-motion-entered .paper-motion-fold {
+  animation: paper-corner-unfold 1s .64s cubic-bezier(.19,.78,.23,1.08) both;
+}
+
+.paper-motion-entered .paper-motion-fold-tr { animation-delay: .76s; }
+.paper-motion-entered .paper-motion-fold-br { animation-delay: .88s; }
+.paper-motion-entered .paper-motion-fold-bl { animation-delay: 1s; }
+
+@keyframes paper-corner-unfold {
+  from { transform: rotate(var(--paper-fold-angle)) perspective(65px) rotateY(95deg) scale(.72); opacity: .18; }
+  75% { transform: rotate(var(--paper-fold-angle)) perspective(65px) rotateY(-8deg) scale(1.05); }
+  to { transform: rotate(var(--paper-fold-angle)) perspective(65px) rotateY(0) scale(1); opacity: .73; }
+}
+
+.reflection-pixel-stage.paper-motion-panel {
+  --paper-frame-ink: #c6b1e6;
+  --paper-frame-light: #fff1ce;
+  --paper-frame-glint: #f5dfb3;
+  --paper-frame-fold: #8e74b4;
+}
+
+.reflection-pixel-stage > .paper-motion-frame { inset: 8px; }
+.reflection-pixel-stage .paper-motion-edge { opacity: .19; }
+.reflection-pixel-stage .paper-motion-fold { background-color: #40334f; background-blend-mode: luminosity, luminosity; }
+
+.sticker-canvas > .paper-motion-frame { z-index: 1; }
+
+.archive-panel > .paper-motion-frame { inset: 7px; }
+.archive-panel .paper-motion-fold { width: 18px; height: 18px; }
+
+.featured-preview > .paper-motion-frame { inset: 4px; }
+.featured-preview .paper-motion-fold { width: 8px; height: 8px; }
+.featured-preview .paper-motion-edge { opacity: .26; }
+
+@media (hover: hover) and (pointer: fine) {
+  .paper-motion-panel:hover > .paper-motion-frame .paper-motion-edge { opacity: .65; }
+  .reflection-pixel-stage:hover > .paper-motion-frame .paper-motion-edge { opacity: .38; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paper-motion-panel .paper-motion-frame * { animation: none !important; transition: none !important; }
+  .paper-motion-panel .paper-motion-highlight { display: none; }
+}
+
+@media (max-width: 600px) {
+  .paper-motion-frame { inset: 4px; }
+  .paper-motion-fold { width: 12px; height: 12px; }
+}

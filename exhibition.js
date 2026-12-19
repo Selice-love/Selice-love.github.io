@@ -289,6 +289,39 @@ function initializeExhibition(works, categories, openLightbox) {
     return `translate3d(calc(-50% + ${x.toFixed(2)}px), calc(-50% + ${y.toFixed(2)}px), 0) scale(${scale.toFixed(3)}) perspective(850px) rotateX(${pitch.toFixed(2)}deg) rotateY(${yaw.toFixed(2)}deg) rotateZ(${roll.toFixed(2)}deg)`;
   }
 
+  function paperFlightTransform(x, y, z, scale, pitch, yaw, roll) {
+    return `translate3d(calc(-50% + ${x.toFixed(2)}px), calc(-50% + ${y.toFixed(2)}px), 0) scale(${scale.toFixed(3)}) perspective(850px) translateZ(${z.toFixed(2)}px) rotateX(${pitch.toFixed(2)}deg) rotateY(${yaw.toFixed(2)}deg) rotateZ(${roll.toFixed(2)}deg)`;
+  }
+
+  function createFlyingPaper(card, nearScale) {
+    const flyer = document.createElement('div');
+    flyer.className = 'orbit-flight-card';
+    if (card.classList.contains('is-front')) flyer.classList.add('is-front');
+    flyer.setAttribute('aria-hidden', 'true');
+    flyer.style.width = `${card.offsetWidth * nearScale}px`;
+    flyer.style.height = `${card.offsetHeight * nearScale}px`;
+    flyer.style.setProperty('--flight-scale', String(nearScale));
+    flyer.style.setProperty('--paper-depth', `${Math.max(3, nearScale * 1.8)}px`);
+
+    const front = document.createElement('span');
+    front.className = 'orbit-flight-face orbit-flight-front';
+    const picture = card.querySelector('img').cloneNode(false);
+    picture.alt = '';
+    front.append(picture);
+    const back = document.createElement('span');
+    back.className = 'orbit-flight-face orbit-flight-back';
+    const stamp = document.createElement('span');
+    stamp.textContent = 'Selice.';
+    back.append(stamp);
+    flyer.append(front, back);
+    ['left', 'right', 'top', 'bottom'].forEach(side => {
+      const edge = document.createElement('span');
+      edge.className = `orbit-flight-edge orbit-flight-edge-${side}`;
+      flyer.append(edge);
+    });
+    return flyer;
+  }
+
   function finishEntrance() {
     if (!introActive) return;
     introActive = false;
@@ -327,35 +360,36 @@ function initializeExhibition(works, categories, openLightbox) {
     replayButton.setAttribute('aria-label', '跳过入场动画');
     replayIcon.textContent = '»';
     replayLabel.textContent = '跳过';
-    // Every study is presented face-forward near the viewer before receding into
-    // its own curve position. The regular delay makes the 21 arrivals legible.
-    const stagger = 255;
+    // Each sheet crosses the viewer edge-first, opens to its face, turns onto
+    // its edge again and recedes into the ribbon. Only one face fills the centre
+    // at a time, while adjacent arrivals and departures overlap.
+    const stagger = 320;
+    const duration = 1320;
+    const faceOffset = .30;
     const nearScale = Math.min(3.6, layoutWidth * .69 / baseCardWidth, layoutHeight * .63 / baseCardWidth);
     cards.forEach((card, index) => {
       const pose = poses[index];
       const sign = index % 2 === 0 ? 1 : -1;
-      const foreground = 150 + index;
-      const duration = 820 + (index % 3) * 45;
+      const exitSign = Math.abs(pose.x) > layoutWidth * .08 ? Math.sign(pose.x) : sign;
+      const exitX = pose.x * .4 + exitSign * layoutWidth * .22;
+      const exitY = pose.y * .45 + sign * layoutHeight * .11;
       // A near-size paper copy remains sharp at the foreground scale, then hands
       // off to the interactive card at the identical resting pose.
-      const flyer = document.createElement('div');
-      flyer.className = 'orbit-flight-card';
-      flyer.setAttribute('aria-hidden', 'true');
-      flyer.style.width = `${card.offsetWidth * nearScale}px`;
-      flyer.style.height = `${card.offsetHeight * nearScale}px`;
-      flyer.style.setProperty('--flight-scale', String(nearScale));
-      const picture = card.querySelector('img').cloneNode(false);
-      picture.alt = '';
-      flyer.append(picture);
+      const flyer = createFlyingPaper(card, nearScale);
       card.style.visibility = 'hidden';
       stage.append(flyer);
       introFlyers.push(flyer);
       const effect = flyer.animate([
-        { offset: 0, opacity: 0, zIndex: String(foreground), transform: flightTransform(-25 * sign, 10, 1.24, -12, 18 * sign, -5 * sign), easing: 'cubic-bezier(.18,.65,.22,1)' },
-        { offset: .19, opacity: 1, zIndex: String(foreground), transform: flightTransform(0, 0, 1, 0, 0, 0), easing: 'cubic-bezier(.25,.6,.3,1)' },
-        { offset: .38, opacity: 1, zIndex: String(foreground), transform: flightTransform(pose.x * .18, pose.y * .12 - 14, .73, 15 * sign, 24 * sign, 4 * sign), easing: 'cubic-bezier(.15,.6,.22,1)' },
-        { offset: .75, opacity: 1, zIndex: String(foreground), transform: flightTransform(pose.x * .94, pose.y * .91, pose.scale * 1.12 / nearScale, -7 * sign, pose.yaw - 8 * sign, pose.roll), easing: 'ease-out' },
-        { offset: 1, opacity: 1, zIndex: String(pose.zIndex), transform: flightTransform(pose.x, pose.y, pose.scale / nearScale, 0, pose.yaw, pose.roll) }
+        { offset: 0, opacity: 0, zIndex: 145, transform: paperFlightTransform(-sign * layoutWidth * .66, -sign * layoutHeight * .20, 85, .88, 7 * sign, 90 * sign, 16 * sign), easing: 'linear' },
+        { offset: .04, opacity: 1, zIndex: 145, transform: paperFlightTransform(-sign * layoutWidth * .57, -sign * layoutHeight * .18, 115, .92, 6 * sign, 90 * sign, 15 * sign), easing: 'cubic-bezier(.34,.03,.72,.63)' },
+        { offset: .14, opacity: 1, zIndex: 165, transform: paperFlightTransform(-sign * layoutWidth * .30, -sign * layoutHeight * .10, 145, .91, 5 * sign, 90 * sign, 12 * sign), easing: 'cubic-bezier(.22,.48,.36,1)' },
+        { offset: .23, opacity: 1, zIndex: 200, transform: paperFlightTransform(-sign * layoutWidth * .11, -sign * layoutHeight * .035, 185, .86, 3 * sign, 49 * sign, 6 * sign), easing: 'ease-out' },
+        { offset: faceOffset, opacity: 1, zIndex: 230, transform: paperFlightTransform(-7 * sign, 0, 185, .82, 0, 0, 0), easing: 'linear' },
+        { offset: .49, opacity: 1, zIndex: 230, transform: paperFlightTransform(7 * exitSign, -3 * sign, 185, .82, 0, 0, 0), easing: 'cubic-bezier(.42,0,.74,.6)' },
+        { offset: .66, opacity: 1, zIndex: 170, transform: paperFlightTransform(exitX, exitY, -35, .73, -9 * sign, -98 * exitSign, -14 * exitSign), easing: 'linear' },
+        { offset: .73, opacity: 1, zIndex: 150, transform: paperFlightTransform(pose.x * .73 + exitSign * layoutWidth * .11, pose.y * .69 + sign * layoutHeight * .07, -125, .61, -7 * sign, -90 * exitSign, -9 * exitSign), easing: 'cubic-bezier(.23,.68,.25,1)' },
+        { offset: .91, opacity: 1, zIndex: 100, transform: paperFlightTransform(pose.x, pose.y, -22, pose.scale * 1.1 / nearScale, 0, pose.yaw - 8 * exitSign, pose.roll), easing: 'ease-out' },
+        { offset: 1, opacity: 1, zIndex: pose.zIndex, transform: paperFlightTransform(pose.x, pose.y, 0, pose.scale / nearScale, 0, pose.yaw, pose.roll) }
       ], { duration, delay: index * stagger, fill: 'both' });
       introAnimations.push(effect);
       effect.finished.then(() => {
@@ -383,7 +417,7 @@ function initializeExhibition(works, categories, openLightbox) {
     function syncEntranceName() {
       if (run !== introRun || !introActive) return;
       const elapsed = Number(clock.currentTime) || 0;
-      const current = Math.min(count - 1, Math.max(0, Math.floor(elapsed / stagger)));
+      const current = Math.min(count - 1, Math.max(0, Math.floor((elapsed - duration * faceOffset) / stagger)));
       showProduct(ringWorks[current]);
       introLabelFrame = requestAnimationFrame(syncEntranceName);
     }

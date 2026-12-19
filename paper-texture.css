@@ -1,0 +1,89 @@
+/* The photographed folds are kept at sheet scale so both highlights and
+   shadows survive the pastel colour wash. Each panel uses a separate crop. */
+:root {
+  --crumpled-paper: url("assets/decor/crumpled-paper.jpg");
+}
+
+body::before {
+  background-image: var(--crumpled-paper);
+  background-size: cover;
+  background-position: center;
+  opacity: .82;
+  mix-blend-mode: multiply;
+}
+
+.exhibition .orbit-viewport {
+  background-color: #f7eddf;
+  background-image:
+    radial-gradient(ellipse at 49% 46%, #e8d9f1b5, transparent 70%),
+    linear-gradient(124deg, #f9f1e8b0, #e9daec50 60%, #fff5e3ac),
+    var(--crumpled-paper);
+  background-size: 100% 100%, 100% 100%, cover;
+  background-position: center, center, center 58%;
+  background-blend-mode: multiply, multiply, multiply;
+}
+
+.spiral-viewport {
+  background-color: #f5e8dc;
+  background-image:
+    radial-gradient(ellipse at 54% 48%, #faf4ed, transparent 73%),
+    linear-gradient(140deg, #e2d6edba, #f8f0dda8),
+    var(--crumpled-paper);
+  background-size: 100% 100%, 100% 100%, cover;
+  background-position: center, center, 28% 50%;
+  background-blend-mode: multiply, multiply, multiply;
+}
+
+.spiral-sidebar {
+  background-color: #fcf7ed;
+  background-image: linear-gradient(135deg, #fffaf25c, #e8dbef49), var(--crumpled-paper);
+  background-size: 100% 100%, auto 115%;
+  background-position: center, 75% 30%;
+  background-blend-mode: multiply, multiply;
+}
+
+.sticker-canvas {
+  background-color: #faf0de;
+  background-image:
+    radial-gradient(ellipse at 78% 82%, #f5dcbf70, transparent 60%),
+    radial-gradient(ellipse at 13% 18%, #e0cdeba7, transparent 62%),
+    repeating-linear-gradient(0deg, transparent 0 24px, #967d9c20 24px 25px),
+    repeating-linear-gradient(90deg, transparent 0 24px, #967d9c20 24px 25px),
+    var(--crumpled-paper);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, cover;
+  background-position: center, center, center, center, 64% 40%;
+  background-blend-mode: multiply, multiply, normal, normal, multiply;
+}
+
+.reflection-journal {
+  background-color: #f0e6ed;
+  background-image: linear-gradient(135deg, #e9dbefa8, #f5e4cfa8), var(--crumpled-paper);
+  background-size: 100% 100%, cover;
+  background-position: center, 28% 64%;
+  background-blend-mode: multiply, multiply;
+}
+
+.reflection-paper {
+  background-color: #fffaf1;
+  background-image: linear-gradient(0deg, #fffaf0ab, #fff9ef38), var(--crumpled-paper);
+  background-size: 100% 100%, cover;
+  background-position: center, 80% 28%;
+  background-blend-mode: normal, multiply;
+}
+
+.archive-panel {
+  background-color: #faf2e8;
+  background-image: linear-gradient(130deg, #fffdf557, #eae1e640), var(--crumpled-paper);
+  background-size: 100% 100%, max(100%, 1200px) auto;
+  background-position: center, center top;
+  background-blend-mode: normal, multiply;
+}
+
+@media (max-width: 760px) {
+  body::before { background-position: 38% center; }
+  .exhibition .orbit-viewport { background-position: center, center, 39% center; }
+  .sticker-canvas { background-position: center, center, center, center, 24% center; }
+  .reflection-journal { background-size: 100% 100%, auto 80%; }
+  .reflection-paper { background-size: 100% 100%, auto 100%; }
+  .archive-panel { background-size: 100% 100%, 820px auto; }
+}

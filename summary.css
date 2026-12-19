@@ -126,14 +126,94 @@
   position: absolute;
   left: 50%;
   top: 50%;
-  display: grid;
-  place-items: center;
-  padding: calc(5px * var(--flight-scale, 1));
-  border: calc(1px * var(--flight-scale, 1)) solid #ddd8d0;
-  border-radius: calc(2px * var(--flight-scale, 1));
-  background: #fffefa;
-  box-shadow: 0 18px 40px #5a46632d;
   transform-origin: center;
+  transform-style: preserve-3d;
   pointer-events: none;
 }
-.orbit-flight-card img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.orbit-flight-face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border: calc(1px * var(--flight-scale, 1)) solid #dddad1;
+  border-radius: calc(2px * var(--flight-scale, 1));
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.orbit-flight-front {
+  padding: calc(5px * var(--flight-scale, 1));
+  background: #fffefa;
+  box-shadow: 0 calc(7px * var(--flight-scale, 1)) calc(16px * var(--flight-scale, 1)) #4e435329;
+  transform: translateZ(0);
+}
+.orbit-flight-card.is-front .orbit-flight-front {
+  border-color: #a58eca;
+  box-shadow: 0 calc(11px * var(--flight-scale, 1)) calc(28px * var(--flight-scale, 1)) #67548f44;
+}
+.orbit-flight-front img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+.orbit-flight-back {
+  border-color: #d8cfc2;
+  background: linear-gradient(#ddcdbc66 1px, transparent 1px), #fbf6ea url("assets/paper-texture.jpg");
+  background-size: 100% calc(13px * var(--flight-scale, 1)), 750px;
+  transform: rotateY(180deg) translateZ(var(--paper-depth));
+}
+.orbit-flight-back span {
+  font: italic 500 clamp(32px, 5vw, 74px)/1 var(--serif);
+  color: #8473b2;
+  transform: rotate(-7deg);
+}
+.orbit-flight-back::before {
+  content: "";
+  position: absolute;
+  top: 10%;
+  right: 9%;
+  width: 17%;
+  aspect-ratio: 1;
+  background: url("assets/sticker-star.svg") center / contain no-repeat;
+}
+/* Four edge planes put a visible paper thickness behind the printed face. */
+.orbit-flight-edge {
+  position: absolute;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background-color: #d5c4af;
+}
+.orbit-flight-edge-left,
+.orbit-flight-edge-right {
+  top: 0;
+  width: var(--paper-depth);
+  height: 100%;
+  background-image: linear-gradient(90deg, #c5af99, #f9efdf 35%, #e2d0b9 70%, #b59e89);
+}
+.orbit-flight-edge-left {
+  left: 0;
+  transform: translateX(-50%) translateZ(calc(var(--paper-depth) * -.5)) rotateY(-90deg);
+}
+.orbit-flight-edge-right {
+  left: 100%;
+  transform: translateX(-50%) translateZ(calc(var(--paper-depth) * -.5)) rotateY(90deg);
+}
+.orbit-flight-edge-top,
+.orbit-flight-edge-bottom {
+  left: 0;
+  width: 100%;
+  height: var(--paper-depth);
+  background-image: linear-gradient(180deg, #c5af99, #f9efdf 35%, #e2d0b9 70%, #b59e89);
+}
+.orbit-flight-edge-top {
+  top: 0;
+  transform: translateY(-50%) translateZ(calc(var(--paper-depth) * -.5)) rotateX(90deg);
+}
+.orbit-flight-edge-bottom {
+  top: 100%;
+  transform: translateY(-50%) translateZ(calc(var(--paper-depth) * -.5)) rotateX(-90deg);
+}
+@media (max-width: 760px) {
+  .orbit-flight-front { padding: calc(3px * var(--flight-scale, 1)); }
+}

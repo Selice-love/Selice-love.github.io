@@ -96,6 +96,7 @@ function initializeSpiralGallery(works, categories, openLightbox) {
 
   function updateSelection(index) {
     if (active === index) return;
+    const direction = active < 0 ? 0 : Math.sign(relativeTo(index, active));
     active = index;
     const work = items[index];
     cards.forEach((card, cardIndex) => {
@@ -108,6 +109,13 @@ function initializeSpiralGallery(works, categories, openLightbox) {
     });
     selectedName.textContent = work.title;
     selectedCategory.textContent = categories[work.category] || '';
+    if (direction && !reducedMotion.matches && typeof selectedName.animate === 'function') {
+      selectedName.getAnimations().forEach(effect => effect.cancel());
+      selectedName.animate([
+        { opacity: .18, transform: `translateY(${direction * 12}px)`, clipPath: 'inset(12% 0 0 0)' },
+        { opacity: 1, transform: 'none', clipPath: 'inset(0)' }
+      ], { duration: 300, easing: 'cubic-bezier(.17,.75,.24,1)' });
+    }
     pageNumber.textContent = `${String(active + 1).padStart(2, '0')} / ${String(count).padStart(2, '0')}`;
     viewWork.setAttribute('aria-label', `查看${work.title}高清图`);
     const activeImage = cards[index].querySelector('img');

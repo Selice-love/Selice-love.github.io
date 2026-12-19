@@ -2,9 +2,10 @@
 
 个人工业设计手绘集训作品集。全站以纸张纹理和手帐拼贴为视觉主题，各个内容章节按纵向单列铺开。
 
-- 首页无限图带总览使用 ∞ 形曲线陈列彩色设计和线稿构思。作品逐张从近景以 3D 动画飞入轨道，随后连续循环。名称随当前作品变化，支持滚轮、拖动、前后切换、暂停、重播及悬停翻转放大。
+- 首页无限图带总览使用 ∞ 形曲线陈列彩色设计和线稿构思。作品像有厚度的纸片一样，逐张以窄边斜向入场，转正掠过近景，再以侧面飞向轨道并展开。名称随当前作品变化，支持滚轮、拖动、前后切换、暂停、重播及悬停翻转放大。
 - 螺旋画廊紧接首页，作品与目录联动，可直接进入高清预览。自由贴纸板支持移动与还原贴纸。
 - 集训感悟合并像素聚字、月度日历和按日期切换的设计思考，作品日期取自实际落款。完整作品集包含基础训练，支持分类和高清浏览。
+- 各章节的纸质框在进入视野时描边、展开折角，边缘纹理随鼠标和滚动轻微移动；白纸的真实褶皱扫描保留折痕的亮面与阴影。
 
 使用原生 HTML、CSS 和 JavaScript，兼容手机及系统减少动态效果偏好，无需安装依赖或构建。
 
@@ -36,4 +37,5 @@ python3 -m http.server 8000
 - 手绘星星、爱心和铅笔贴图 [Doodle Icons](https://khushmeen.com/icons.html)，Khushmeen Sidhu，CC0。路径来自 [react-doodle-icons](https://github.com/agilek/react-doodle-icons)，贴图颜色为本站主题调整。
 
 - 牛皮纸纤维照片 [Paper 002](https://ambientcg.com/view?id=Paper002)，ambientCG，CC0，已缩小为适合网页的尺寸。
+- 白色揉皱纸扫描 [Crumpled Paper.png](https://commons.wikimedia.org/wiki/File:Crumpled_Paper.png)，Epicpanda65，CC0 1.0，裁去外缘并缩小为 JPG。
 - [Torn Paper 01](https://openclipart.org/detail/16900/torn-paper-01)、[Compass from Drawing Made Easy](https://openclipart.org/detail/357789/compass-from-drawing-made-easy)、[Geometric Projection](https://openclipart.org/detail/233719) 和 [Clean Sparkle Stars](https://openclipart.org/detail/343495/clean-sparkle-stars)，来自 [Openclipart](https://openclipart.org/faq)，CC0。

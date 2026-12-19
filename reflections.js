@@ -281,6 +281,7 @@ function initializeReflections(works, categories, openLightbox) {
   }
 
   function selectEntry(index, animate = true) {
+    const previous = current;
     current = (index + entryKeys.length) % entryKeys.length;
     const key = entryKeys[current];
     const note = reflectionFor(key);
@@ -300,6 +301,14 @@ function initializeReflections(works, categories, openLightbox) {
     dateButtons.forEach((button, date) => button.setAttribute('aria-pressed', String(date === key)));
     overviewButton.setAttribute('aria-pressed', String(key === 'overview'));
     showRelated(worksByDate.get(key));
+    const reading = section.querySelector('.reflection-reading');
+    if (current !== previous && animate && !reducedMotion.matches && typeof reading.animate === 'function') {
+      reading.getAnimations().forEach(effect => effect.cancel());
+      reading.animate([
+        { opacity: .3, transform: 'translateY(11px) rotateX(7deg)' },
+        { opacity: 1, transform: 'none' }
+      ], { duration: 420, easing: 'cubic-bezier(.19,.76,.25,1)' });
+    }
     pending = animate;
     startAssembly();
   }
