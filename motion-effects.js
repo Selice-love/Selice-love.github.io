@@ -122,65 +122,11 @@ function initializeChapterMotion() {
   });
 }
 
-function initializeScrollPainting() {
-  const sections = Array.from(document.querySelectorAll('main > section'));
-  if (!sections.length) return () => {};
-
-  sections.forEach(section => {
-    section.classList.add('scroll-paper-section');
-    const topRoll = document.createElement('span');
-    topRoll.className = 'scroll-paper-roll scroll-paper-roll-top';
-    topRoll.setAttribute('aria-hidden', 'true');
-    const bottomRoll = document.createElement('span');
-    bottomRoll.className = 'scroll-paper-roll scroll-paper-roll-bottom';
-    bottomRoll.setAttribute('aria-hidden', 'true');
-    section.append(topRoll, bottomRoll);
-    section.addEventListener('click', event => {
-      if (event.target.closest('button, a')) return;
-      section.classList.toggle('is-flat');
-    });
-  });
-
-  function update() {
-    const maximum = document.documentElement.scrollHeight - window.innerHeight;
-    const pageProgress = maximum > 0 ? Math.max(0, Math.min(1, window.scrollY / maximum)) : 0;
-    document.documentElement.style.setProperty('--gallery-stage-shift', `${((pageProgress - .5) * 26).toFixed(2)}px`);
-    document.documentElement.style.setProperty('--gallery-stage-tilt', `${(58 + pageProgress * 8).toFixed(2)}deg`);
-    document.documentElement.style.setProperty('--gallery-stage-turn', `${((pageProgress - .5) * 14).toFixed(2)}deg`);
-
-    sections.forEach(section => {
-      if (motionPreference.matches) {
-        section.style.removeProperty('--scroll-paper-roll');
-        section.style.removeProperty('--scroll-paper-sway');
-        section.style.removeProperty('--scroll-paper-depth');
-        section.style.removeProperty('--scroll-paper-unfold');
-        section.style.removeProperty('--section-bg-x');
-        section.style.removeProperty('--section-bg-y');
-        return;
-      }
-      const rect = section.getBoundingClientRect();
-      const center = rect.top + rect.height / 2;
-      const progress = Math.max(-1, Math.min(1, (center - window.innerHeight / 2) / (window.innerHeight * .72)));
-      section.style.setProperty('--scroll-paper-roll', `${(progress * 11).toFixed(2)}deg`);
-      section.style.setProperty('--scroll-paper-sway', `${(progress * -2.4).toFixed(2)}deg`);
-      section.style.setProperty('--scroll-paper-depth', `${(Math.abs(progress) * 18).toFixed(2)}px`);
-      section.style.setProperty('--scroll-paper-unfold', (1 - Math.abs(progress) * .18).toFixed(3));
-      section.style.setProperty('--section-bg-x', `${(progress * -18).toFixed(2)}px`);
-      section.style.setProperty('--section-bg-y', `${(progress * 26).toFixed(2)}px`);
-    });
-  }
-
-  motionPreference.addEventListener('change', update);
-  update();
-  return update;
-}
-
 function initializePageMotion() {
   const viewport = document.querySelector('#orbit-viewport');
   const sparkLayer = document.querySelector('.cursor-sparks');
   const hero = document.querySelector('.exhibition');
   const grid = document.querySelector('#work-grid');
-  const updateScrollPainting = initializeScrollPainting();
   let lastSpark = null;
   let lastSparkTime = 0;
   let sparkIndex = 0;
@@ -191,9 +137,8 @@ function initializePageMotion() {
     const maximum = document.documentElement.scrollHeight - window.innerHeight;
     const progress = maximum > 0 ? Math.max(0, Math.min(1, window.scrollY / maximum)) : 0;
     document.documentElement.style.setProperty('--reading-progress', String(progress));
-    const heroProgress = Math.max(0, Math.min(1, -hero.getBoundingClientRect().top / hero.offsetHeight));
+    const heroProgress = Math.max(0, Math.min(1, -hero.parentElement.getBoundingClientRect().top / hero.offsetHeight));
     hero.style.setProperty('--hero-scroll', motionPreference.matches ? '0' : heroProgress.toFixed(3));
-    updateScrollPainting();
     frame = 0;
   }
   function requestPaint() {

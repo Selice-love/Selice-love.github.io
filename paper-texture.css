@@ -2,14 +2,16 @@
    shadows survive the pastel colour wash. Each panel uses a separate crop. */
 :root {
   --crumpled-paper: url("assets/decor/crumpled-paper.jpg");
+  --gallery-canvas: #594563;
 }
 
 html {
-  background: #050509;
+  background: var(--gallery-canvas);
 }
 
 body {
-  background: transparent !important;
+  /* The canvas stays opaque even between compositor frames. */
+  background: var(--gallery-canvas);
   isolation: isolate;
 }
 
@@ -25,8 +27,8 @@ body::before {
   background-size: 320px 320px, 430px 430px, 560px 560px, 46px 39px, 38px 32px, 42px 36px, 34px 29px;
   background-position: 0 0, 90px 120px, 180px 40px, 8% 13%, 82% 24%, 25% 68%, 87% 76%;
   background-repeat: repeat, repeat, repeat, no-repeat, no-repeat, no-repeat, no-repeat;
-  opacity: .86;
-  mix-blend-mode: screen;
+  opacity: .64;
+  mix-blend-mode: normal;
 }
 
 .gallery-stage {
@@ -35,37 +37,37 @@ body::before {
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  animation: gallery-stage-float 7.5s ease-in-out infinite;
+  contain: paint;
+  background:
+    radial-gradient(ellipse at 19% 12%, #f4cfdf3b, transparent 57%),
+    radial-gradient(ellipse at 91% 85%, #d1b2ee40, transparent 65%),
+    radial-gradient(ellipse at 50% 50%, #322b4938, transparent 75%);
 }
 
-.gallery-stage::before {
+.gallery-stage::before,
+.gallery-stage::after {
   content: "";
   position: absolute;
   left: 50%;
   top: 50%;
-  width: min(150vw, 1800px);
-  height: min(108vw, 1120px);
+  width: min(138vw, 1650px);
+  height: min(48vw, 590px);
   transform:
     translate(-50%, -50%)
     translateY(var(--gallery-stage-shift, 0px))
-    perspective(900px)
-    rotateX(var(--gallery-stage-tilt, 58deg))
-    rotateZ(var(--gallery-stage-turn, 0deg));
+    rotate(calc(-6deg + var(--gallery-stage-turn, 0deg) * .35));
   transform-origin: 50% 50%;
   border-radius: 50%;
-  z-index: 0;
   -webkit-mask: radial-gradient(ellipse at center, transparent 0 42%, #000 43% 61%, transparent 62%);
   mask: radial-gradient(ellipse at center, transparent 0 42%, #000 43% 61%, transparent 62%);
-  background:
-    linear-gradient(116deg, #fff8e87a, #d7c5e963 48%, #f1d1b596 74%, #fffaf277),
-    var(--crumpled-paper);
-  background-size: 100% 100%, cover;
-  background-position: center, calc(50% + var(--gallery-stage-shift, 0px)) center;
+  background-color: #fff5e7;
+  background-image: linear-gradient(116deg, #fff8e87a, #d7c5e963 48%, #f1d1b596 74%, #fffaf277), var(--crumpled-paper);
+  background-size: 100% 100%, 100% 100%;
   background-blend-mode: multiply, multiply;
-  opacity: .92;
-  filter: saturate(.88) contrast(.96);
-  box-shadow: 0 0 90px #cab8dc38;
+  opacity: .76;
 }
+
+.gallery-stage::before { z-index: 0; }
 
 .gallery-stage-sphere {
   position: absolute;
@@ -76,8 +78,7 @@ body::before {
   aspect-ratio: 1;
   transform:
     translate(-50%, -50%)
-    translateY(var(--gallery-stage-shift, 0px))
-    rotate(var(--gallery-stage-turn, 0deg));
+    translateY(var(--gallery-stage-shift, 0px));
   transform-origin: 50% 50%;
   border-radius: 50%;
   background:
@@ -87,39 +88,16 @@ body::before {
   background-size: 100% 100%, 100% 100%, cover;
   background-blend-mode: screen, normal, multiply;
   box-shadow:
-    inset -52px -42px 76px #30223d99,
-    inset 19px 15px 42px #fffaf2a3,
-    0 0 70px #cab8dc66;
+    inset -36px -30px 52px #30223d99,
+    inset 13px 10px 30px #fffaf2a3,
+    0 0 38px #cab8dc44;
   opacity: .94;
-  filter: saturate(.88);
+  animation: gallery-stage-float 7.5s ease-in-out infinite;
 }
 
 .gallery-stage::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: min(150vw, 1800px);
-  height: min(108vw, 1120px);
-  transform:
-    translate(-50%, -50%)
-    translateY(var(--gallery-stage-shift, 0px))
-    perspective(900px)
-    rotateX(var(--gallery-stage-tilt, 58deg))
-    rotateZ(var(--gallery-stage-turn, 0deg));
-  transform-origin: 50% 50%;
-  border-radius: 50%;
   z-index: 2;
   clip-path: inset(50% 0 0 0);
-  -webkit-mask: radial-gradient(ellipse at center, transparent 0 42%, #000 43% 61%, transparent 62%);
-  mask: radial-gradient(ellipse at center, transparent 0 42%, #000 43% 61%, transparent 62%);
-  background:
-    linear-gradient(116deg, #fff8e87a, #d7c5e963 48%, #f1d1b596 74%, #fffaf277),
-    var(--crumpled-paper);
-  background-size: 100% 100%, cover;
-  background-position: center, calc(50% + var(--gallery-stage-shift, 0px)) center;
-  background-blend-mode: multiply, multiply;
-  opacity: .94;
   pointer-events: none;
 }
 
@@ -128,27 +106,24 @@ body::before {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: min(150vw, 1800px);
-  height: min(108vw, 1120px);
+  width: min(121vw, 1450px);
+  height: min(42vw, 518px);
   transform:
     translate(-50%, -50%)
     translateY(var(--gallery-stage-shift, 0px))
-    perspective(900px)
-    rotateX(var(--gallery-stage-tilt, 68deg))
-    rotateZ(var(--gallery-stage-turn, 0deg));
+    rotate(calc(-6deg + var(--gallery-stage-turn, 0deg) * .35));
   transform-origin: 50% 50%;
   border: 1px solid #fffaf27a;
   border-radius: 50%;
-  box-shadow: 0 0 24px #fffaf27a, inset 0 0 18px #70577a38;
-  opacity: .68;
+  opacity: .46;
 }
 
 .gallery-stage-fold-back { z-index: 0; }
 .gallery-stage-fold { z-index: 3; clip-path: inset(50% 0 0 0); }
 
 @keyframes gallery-stage-float {
-  0%, 100% { transform: translateY(0) rotate(-.45deg); }
-  50% { transform: translateY(-12px) rotate(.55deg); }
+  0%, 100% { transform: translate(-50%, -50%) translateY(var(--gallery-stage-shift, 0px)); }
+  50% { transform: translate(-50%, -50%) translateY(calc(var(--gallery-stage-shift, 0px) - 12px)); }
 }
 
 .exhibition .orbit-viewport {
@@ -158,7 +133,7 @@ body::before {
     linear-gradient(124deg, #f9f1e8b0, #e9daec50 60%, #fff5e3ac),
     var(--crumpled-paper);
   background-size: 100% 100%, 100% 100%, cover;
-  background-position: center, center, calc(50% + var(--section-bg-x, 0px) + var(--paper-drift-x, 0px)) calc(58% + var(--section-bg-y, 0px) + var(--paper-drift-y, 0px));
+  background-position: center, center, 50% 58%;
   background-blend-mode: multiply, multiply, multiply;
 }
 
@@ -169,7 +144,7 @@ body::before {
     linear-gradient(140deg, #e2d6edba, #f8f0dda8),
     var(--crumpled-paper);
   background-size: 100% 100%, 100% 100%, cover;
-  background-position: center, center, calc(28% + var(--section-bg-x, 0px) + var(--paper-drift-x, 0px)) calc(50% + var(--section-bg-y, 0px) + var(--paper-drift-y, 0px));
+  background-position: center, center, 28% 50%;
   background-blend-mode: multiply, multiply, multiply;
 }
 
@@ -177,7 +152,7 @@ body::before {
   background-color: #fcf7ed;
   background-image: linear-gradient(135deg, #fffaf25c, #e8dbef49), var(--crumpled-paper);
   background-size: 100% 100%, auto 115%;
-  background-position: center, calc(75% + var(--section-bg-x, 0px) + var(--paper-drift-x, 0px)) calc(30% + var(--section-bg-y, 0px) + var(--paper-drift-y, 0px));
+  background-position: center, 75% 30%;
   background-blend-mode: multiply, multiply;
 }
 
@@ -190,7 +165,7 @@ body::before {
     repeating-linear-gradient(90deg, transparent 0 24px, #967d9c20 24px 25px),
     var(--crumpled-paper);
   background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, cover;
-  background-position: center, center, center, center, calc(64% + var(--section-bg-x, 0px) + var(--paper-drift-x, 0px)) calc(40% + var(--section-bg-y, 0px) + var(--paper-drift-y, 0px));
+  background-position: center, center, center, center, 64% 40%;
   background-blend-mode: multiply, multiply, normal, normal, multiply;
 }
 
@@ -198,7 +173,7 @@ body::before {
   background-color: #f0e6ed;
   background-image: linear-gradient(135deg, #e9dbefa8, #f5e4cfa8), var(--crumpled-paper);
   background-size: 100% 100%, cover;
-  background-position: center, calc(28% + var(--section-bg-x, 0px) + var(--paper-drift-x, 0px)) calc(64% + var(--section-bg-y, 0px) + var(--paper-drift-y, 0px));
+  background-position: center, 28% 64%;
   background-blend-mode: multiply, multiply;
 }
 
@@ -206,7 +181,7 @@ body::before {
   background-color: #fffaf1;
   background-image: linear-gradient(0deg, #fffaf0ab, #fff9ef38), var(--crumpled-paper);
   background-size: 100% 100%, cover;
-  background-position: center, calc(80% + var(--section-bg-x, 0px) + var(--paper-drift-x, 0px)) calc(28% + var(--section-bg-y, 0px) + var(--paper-drift-y, 0px));
+  background-position: center, 80% 28%;
   background-blend-mode: normal, multiply;
 }
 
@@ -214,7 +189,7 @@ body::before {
   background-color: #faf2e8;
   background-image: linear-gradient(130deg, #fffdf557, #eae1e640), var(--crumpled-paper);
   background-size: 100% 100%, max(100%, 1200px) auto;
-  background-position: center, calc(50% + var(--section-bg-x, 0px) + var(--paper-drift-x, 0px)) calc(0% + var(--section-bg-y, 0px) + var(--paper-drift-y, 0px));
+  background-position: center, 50% 0%;
   background-blend-mode: normal, multiply;
 }
 
@@ -226,11 +201,12 @@ body::before {
   .gallery-stage::before,
   .gallery-stage::after {
     width: 170vw;
-    height: 132vw;
+    height: 72vw;
   }
+  .gallery-stage-fold-back, .gallery-stage-fold { width: 149vw; height: 63vw; }
   .gallery-stage-sphere { width: 64vw; }
-  .exhibition .orbit-viewport { background-position: center, center, calc(39% + var(--section-bg-x, 0px) + var(--paper-drift-x, 0px)) calc(50% + var(--section-bg-y, 0px) + var(--paper-drift-y, 0px)); }
-  .sticker-canvas { background-position: center, center, center, center, calc(24% + var(--section-bg-x, 0px) + var(--paper-drift-x, 0px)) calc(50% + var(--section-bg-y, 0px) + var(--paper-drift-y, 0px)); }
+  .exhibition .orbit-viewport { background-position: center, center, 39% 50%; }
+  .sticker-canvas { background-position: center, center, center, center, 24% 50%; }
   .reflection-journal { background-size: 100% 100%, auto 80%; }
   .reflection-paper { background-size: 100% 100%, auto 100%; }
   .archive-panel { background-size: 100% 100%, 820px auto; }

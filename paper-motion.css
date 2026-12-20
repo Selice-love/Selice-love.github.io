@@ -1,44 +1,179 @@
-/* Ink traces, paper folds and drifting edge grain surround each major panel. */
-.scroll-paper-section {
+/* The continuous ribbon has an untransformed layout slot for every sheet.
+   Only the sheet is projected; the joins are drawn underneath in the same
+   coordinate space so a curled edge does not expose a gap in the paper. */
+.paper-ribbon-slot {
+  --paper-ribbon-width: min(1260px, calc(100% - 100px));
+  --paper-ribbon-padding: clamp(14px, 1.7vw, 24px);
   position: relative;
+  display: flow-root;
+  width: 100%;
+  z-index: 1;
+}
+
+.paper-ribbon-sheet {
+  position: relative;
+  isolation: isolate;
+  width: var(--paper-ribbon-width);
+  margin: 0 auto;
+  padding-inline: var(--paper-ribbon-padding);
+  color: var(--ink);
   transform-origin: 50% 50%;
-  transform-style: preserve-3d;
-  transform:
-    perspective(1300px)
-    rotateX(var(--scroll-paper-roll, 0deg))
-    rotateY(var(--scroll-paper-sway, 0deg))
-    translateZ(var(--scroll-paper-depth, 0px))
-    scale(var(--scroll-paper-unfold, 1));
+  transform-style: flat;
   transition: none;
 }
 
-.scroll-paper-section.is-flat {
-  transform: none !important;
-  transition: transform .55s cubic-bezier(.19,.76,.24,1);
-}
+.paper-ribbon-slot:has(.paper-ribbon-sheet.is-flat) { z-index: 2; }
 
-.scroll-paper-roll {
+.paper-ribbon-surface {
+  display: block;
   position: absolute;
-  z-index: 8;
-  left: 7%;
-  right: 7%;
-  height: 13px;
-  border-radius: 50%;
-  background:
-    linear-gradient(90deg, #b7a0c7, #fffaf1 24%, #dfc8da 55%, #fffaf1 78%, #9f86bb),
-    url("assets/decor/kraft-paper.jpg");
-  background-size: 100% 100%, 180px auto;
-  background-blend-mode: normal, multiply;
-  box-shadow: 0 4px 12px #55435e3d, inset 0 2px 3px #fffdf4b8;
-  opacity: .68;
+  inset: -.75px 0;
+  z-index: -2;
   pointer-events: none;
-  transition: opacity .35s ease, transform .65s cubic-bezier(.19,.76,.24,1);
-  transform: translateZ(18px) rotateX(68deg);
+  background-color: #f6ecdf;
+  background-image:
+    linear-gradient(130deg, #f4ddd92b, #fff8ea08 43%, #e9d9f048 100%),
+    url("assets/decor/crumpled-paper.jpg");
+  background-size: 100% 100%, 100% auto;
+  background-position: center, center top;
+  background-repeat: no-repeat, repeat-y;
+  background-blend-mode: normal, multiply;
+  border-inline: 1px solid #e0cbd1;
+  box-shadow: -6px 0 16px #1f132b36, 6px 0 16px #1f132b36;
 }
 
-.scroll-paper-roll-top { top: -7px; }
-.scroll-paper-roll-bottom { bottom: -7px; transform: translateZ(18px) rotateX(-68deg); }
-.scroll-paper-section.is-flat .scroll-paper-roll { opacity: 0; }
+.paper-ribbon-sheet.reflection-journal,
+.paper-ribbon-sheet.reflection-calendar-section {
+  background: transparent;
+  border: none;
+}
+
+.paper-ribbon-sheet.journal-wrap > .wrap {
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+}
+
+.paper-ribbon-sheet.journal-wrap::before,
+.paper-ribbon-sheet.journal-wrap::after { display: none; }
+
+.paper-ribbon-sheet .section-heading h2,
+.paper-ribbon-sheet.about h2 {
+  color: var(--ink);
+  text-shadow: none;
+}
+
+.paper-ribbon-sheet .section-heading h2 .heading-note {
+  color: var(--purple);
+  opacity: 1;
+}
+
+.paper-ribbon-sheet.exhibition { padding-block-start: 44px; }
+.paper-ribbon-sheet.collection-section { padding-block-start: 48px; }
+.paper-ribbon-sheet.exhibition .orbit-viewport {
+  height: clamp(550px, calc(100svh - 185px), 710px);
+}
+
+.paper-ribbon-toggle {
+  position: absolute;
+  top: 8px;
+  right: var(--paper-ribbon-padding);
+  z-index: 7;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 28px;
+  max-width: calc(100% - var(--paper-ribbon-padding) * 2);
+  padding: 3px 11px;
+  border: 1px solid #c5b2d5;
+  border-radius: 99px;
+  background: #fffaf1;
+  box-shadow: 0 2px 5px #6750801c;
+  color: #59448f;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  transition: color .2s ease, background-color .2s ease, border-color .2s ease;
+}
+
+.paper-ribbon-toggle:hover {
+  color: #4e3d9c;
+  border-color: #9e83c0;
+  background: #efe4fa;
+}
+
+.paper-ribbon-sheet.is-flat > .paper-ribbon-toggle {
+  color: #fffdf8;
+  border-color: #7861ac;
+  background: #7861ac;
+}
+
+.paper-ribbon-joins {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.paper-ribbon-joint-body { stroke: none; }
+.paper-ribbon-joint-texture { opacity: .65; stroke: none; }
+.paper-ribbon-joint-crease {
+  fill: none;
+  stroke: #97829e;
+  stroke-width: 1.2px;
+  stroke-opacity: .5;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.paper-ribbon-joint-edges {
+  fill: none;
+  stroke: #decbd1;
+  stroke-width: 1px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Retain the section divider's layout spacing for the paper hinges. */
+.paper-ribbon-slot ~ .section-divider { visibility: hidden; }
+
+main.paper-ribbon + .site-footer {
+  border-color: #aa97af80;
+  color: #e1d4e7;
+}
+main.paper-ribbon + .site-footer a:hover { color: #fff8f0; }
+
+@media (max-width: 1050px) {
+  .paper-ribbon-slot { --paper-ribbon-width: calc(100% - 64px); }
+}
+
+@media (max-width: 760px) {
+  .paper-ribbon-slot {
+    --paper-ribbon-width: calc(100% - 36px);
+    --paper-ribbon-padding: 9px;
+  }
+  .paper-ribbon-sheet.exhibition,
+  .paper-ribbon-sheet.collection-section { padding-block-start: 42px; }
+  .paper-ribbon-sheet.exhibition .orbit-viewport {
+    height: clamp(495px, calc(100svh - 176px), 595px);
+  }
+  .paper-ribbon-toggle { top: 6px; min-height: 27px; padding: 3px 9px; font-size: 10px; }
+  .paper-ribbon-surface { background-size: 100% 100%, auto 650px; }
+}
+
+@media (max-width: 365px) {
+  .paper-ribbon-slot {
+    --paper-ribbon-width: calc(100% - 28px);
+    --paper-ribbon-padding: 7px;
+  }
+}
+
+/* Ink traces, paper folds and drifting edge grain surround each major panel. */
 
 .paper-motion-positioned { position: relative; }
 
@@ -233,8 +368,8 @@
 @media (prefers-reduced-motion: reduce) {
   .paper-motion-panel .paper-motion-frame * { animation: none !important; transition: none !important; }
   .paper-motion-panel .paper-motion-highlight { display: none; }
-  .scroll-paper-section { transform: none !important; transition: none !important; }
-  .scroll-paper-roll { display: none; }
+  .paper-ribbon-sheet { transform: none !important; transition: none !important; }
+  .paper-ribbon-toggle { display: none; }
 }
 
 @media (max-width: 600px) {

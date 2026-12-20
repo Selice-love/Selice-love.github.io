@@ -33,6 +33,8 @@ function initializeSpiralGallery(works, categories, openLightbox) {
   let lastWheelEvent = 0;
   let lastWheelStep = -Infinity;
   let focusOnSelect = false;
+  let spacing = 0;
+  let visibleDistance = 0;
 
   function wrap(index) {
     return ((index % count) + count) % count;
@@ -88,7 +90,7 @@ function initializeSpiralGallery(works, categories, openLightbox) {
   });
 
   function keepRowVisible(row) {
-    const top = row.getBoundingClientRect().top - directory.getBoundingClientRect().top + directory.scrollTop;
+    const top = row.offsetTop;
     const bottom = top + row.offsetHeight;
     if (top < directory.scrollTop) directory.scrollTop = top;
     else if (bottom > directory.scrollTop + directory.clientHeight) directory.scrollTop = bottom - directory.clientHeight;
@@ -96,9 +98,12 @@ function initializeSpiralGallery(works, categories, openLightbox) {
 
   function fitCards() {
     const viewportWidth = viewport.clientWidth;
+    const viewportHeight = viewport.clientHeight;
+    if (!viewportWidth || !viewportHeight) return;
     const compact = viewportWidth < 600;
     const maxWidth = compact ? 210 : 270;
     const maxHeight = compact ? 150 : 185;
+    let tallestCard = 0;
 
     cards.forEach((card, index) => {
       const work = items[index];
@@ -111,7 +116,12 @@ function initializeSpiralGallery(works, categories, openLightbox) {
       }
       card.style.width = `${width.toFixed(2)}px`;
       card.style.height = `${height.toFixed(2)}px`;
+      tallestCard = Math.max(tallestCard, height);
     });
+    spacing = Math.max(118, tallestCard + 24, viewportHeight * .36);
+    // Leave room for each card's rotation and shadow outside the clipped stage.
+    visibleDistance = (viewportHeight / 2 + tallestCard + 50) / spacing;
+    render();
   }
 
   function updateSelection(index) {
@@ -148,16 +158,11 @@ function initializeSpiralGallery(works, categories, openLightbox) {
   }
 
   function render() {
-    const width = viewport.clientWidth;
-    const height = viewport.clientHeight;
-    if (!width || !height) return;
-    fitCards();
-    const cardHeight = Math.max(...cards.map(card => card.offsetHeight));
-    const spacing = Math.max(118, cardHeight + 24, height * .36);
+    if (!spacing) return;
     cards.forEach((card, index) => {
       const relative = relativeTo(index, phase);
       const distance = Math.abs(relative);
-      if (distance > 3.5) {
+      if (distance > visibleDistance) {
         card.style.visibility = 'hidden';
         return;
       }
@@ -166,10 +171,12 @@ function initializeSpiralGallery(works, categories, openLightbox) {
       const y = relative * spacing;
       const angle = relative * 24;
       const scale = 1 - Math.min(1, distance * .12);
-      card.style.transform = `translate3d(calc(-50% + ${x.toFixed(2)}px), calc(-50% + ${y.toFixed(2)}px), 0) rotateY(${angle.toFixed(2)}deg) rotateZ(${(angle * -.16).toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+      // This is the same orthographic Y rotation projected onto a flat sheet.
+      // The 2D equivalent avoids nested 3D surfaces inside the scrolling chapter.
+      const widthScale = Math.cos(angle * Math.PI / 180);
+      card.style.transform = `translate(calc(-50% + ${x.toFixed(2)}px), calc(-50% + ${y.toFixed(2)}px)) scaleX(${widthScale.toFixed(3)}) rotate(${(angle * -.16).toFixed(2)}deg) scale(${scale.toFixed(3)})`;
       card.style.opacity = String(1 - Math.min(.92, distance * .23));
       card.style.zIndex = String(100 - Math.round(distance * 10));
-      card.style.filter = relative === 0 ? 'saturate(1)' : 'saturate(.72)';
     });
     updateSelection(wrap(Math.round(phase)));
   }
@@ -286,11 +293,11 @@ function initializeSpiralGallery(works, categories, openLightbox) {
     rows[target].focus({ preventScroll: true });
     goTo(target);
   });
-  new ResizeObserver(render).observe(viewport);
+  new ResizeObserver(fitCards).observe(viewport);
   reducedMotion.addEventListener('change', () => {
     if (reducedMotion.matches && animation) animateTo(animation.to);
   });
-  render();
+  fitCards();
 }
 
 function initializeStickers() {

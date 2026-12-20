@@ -159,6 +159,7 @@ lightbox.addEventListener('keydown', event => {
   }
 });
 
+initializePaperRibbon();
 initializeExhibition(works, categories, openLightbox);
 initializeCollections(works, categories, openLightbox);
 initializeReflections(works, categories, openLightbox);
@@ -215,7 +216,7 @@ function updateNavigation() {
   const threshold = Math.max(130, window.innerHeight * .35);
   let active = '#top';
   pageSections.forEach(section => {
-    if (section.getBoundingClientRect().top <= threshold) {
+    if (section.parentElement.getBoundingClientRect().top <= threshold) {
       active = ['spiral-gallery', 'free-stickers'].includes(section.id)
         ? '#works'
         : section.id === 'training-calendar'
@@ -245,7 +246,7 @@ if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-mot
       observer.unobserve(entry.target);
     });
   }, { rootMargin: '0px 0px -5% 0px', threshold: .06 });
-  document.querySelectorAll('.featured, .archive-panel, .about').forEach(section => {
+  document.querySelectorAll('.featured, .archive-panel').forEach(section => {
     if (section.getBoundingClientRect().top < window.innerHeight) return;
     section.classList.add('scroll-reveal');
     reveal.observe(section);
