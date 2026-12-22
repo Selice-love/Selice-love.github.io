@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f5ef">
+  <meta name="theme-color" content="#030407">
   <meta name="description" content="Selice 的个人集训作品集与学习手帐。">
   <title>Selice · 小小创作手帐</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
@@ -11,19 +11,92 @@
   <link rel="stylesheet" href="summary.css">
   <link rel="stylesheet" href="collections.css?v=20261220e">
   <link rel="stylesheet" href="reflections.css?v=20261220b">
-  <link rel="stylesheet" href="paper-motion.css?v=20261220e">
-  <link rel="stylesheet" href="paper-texture.css?v=20261220e">
+  <link rel="stylesheet" href="paper-motion.css?v=20261222e">
+  <link rel="stylesheet" href="paper-texture.css?v=20261222g">
+  <link rel="stylesheet" href="layout.css?v=20261222f">
+  <link rel="stylesheet" href="intro.css?v=20261222a">
   <script src="works.js" defer></script>
-  <script src="exhibition.js" defer></script>
-  <script src="motion-effects.js?v=20261220e" defer></script>
+  <script src="exhibition.js?v=20261222e" defer></script>
+  <script src="motion-effects.js?v=20261222b" defer></script>
   <script src="motion-lab.js?v=20261220e" defer></script>
   <script src="reflections.js?v=20261220b" defer></script>
   <script src="paper-motion.js" defer></script>
-  <script src="ribbon-scroll.js" defer></script>
+  <script src="ribbon-scroll.js?v=20261222b" defer></script>
+  <script src="layout.js?v=20261222b" defer></script>
   <script src="script.js?v=20261220e" defer></script>
+  <script src="intro.js?v=20261222b" defer></script>
+  <style>
+    .final-entry { padding-block: 26px 70px; }
+    .final-entry-card {
+      display: grid; grid-template-columns: 1fr 300px; gap: 38px; align-items: center;
+      background: #fffdf8; border: 1px solid var(--line); border-radius: 6px;
+      padding: 30px 34px; box-shadow: 8px 9px 0 #b9afd04d;
+    }
+    .final-entry-copy h2 { color: var(--ink); text-shadow: none; }
+    .final-entry-copy h2 .heading-note { color: var(--purple); }
+    .final-entry-copy > p:not(.section-kicker) { color: var(--muted); font-size: 13px; line-height: 1.85; margin: 13px 0 17px; }
+    .final-entry-visual { position: relative; display: block; overflow: hidden; border: 1px solid #e4ded4; background: #eae6df; }
+    .final-entry-visual img { width: 100%; height: 210px; object-fit: cover; object-position: top; transition: transform .6s; }
+    .final-entry-visual:hover img { transform: scale(1.05); }
+    .final-entry-badge { position: absolute; right: 12px; bottom: 12px; background: var(--purple-dark); color: #fff; font-size: 11px; padding: 6px 11px; border-radius: 99px; }
+    @media (max-width: 760px) {
+      .final-entry { padding-block: 12px 48px; }
+      .final-entry-card { grid-template-columns: 1fr; gap: 18px; padding: 22px 18px; box-shadow: 5px 6px 0 #b9afd04d; }
+      .final-entry-visual img { height: 170px; }
+    }
+  </style>
 </head>
 <body id="top">
-  <div class="gallery-stage" aria-hidden="true"><span class="gallery-stage-sphere"></span><span class="gallery-stage-fold-back"></span><span class="gallery-stage-fold"></span></div>
+
+  <!-- 宇宙启动页：动画结束后点击「探索」进入展厅 -->
+  <div class="intro" id="intro" role="dialog" aria-label="进入网站前的开场动画">
+    <div class="intro-sky" aria-hidden="true"></div>
+    <div class="intro-nebula intro-nebula--one" aria-hidden="true"></div>
+    <div class="intro-nebula intro-nebula--two" aria-hidden="true"></div>
+    <div class="intro-nebula intro-nebula--three" aria-hidden="true"></div>
+    <div class="intro-tracks" aria-hidden="true">
+      <span class="intro-track"></span>
+      <span class="intro-track intro-track--two"></span>
+      <span class="intro-track intro-track--three"></span>
+    </div>
+    <div class="intro-tunnel" aria-hidden="true">
+      <span class="intro-tunnel-ring"></span>
+      <span class="intro-tunnel-ring"></span>
+      <span class="intro-tunnel-ring"></span>
+      <span class="intro-tunnel-ring"></span>
+    </div>
+    <span class="intro-flare" aria-hidden="true"></span>
+    <span class="intro-meteor" style="--mx:72vw;--my:-6vh;--md:1.2s" aria-hidden="true"></span>
+    <span class="intro-meteor" style="--mx:88vw;--my:24vh;--md:5.5s" aria-hidden="true"></span>
+    <span class="intro-meteor" style="--mx:60vw;--my:-14vh;--md:9s" aria-hidden="true"></span>
+
+    <div class="intro-planet-orbit" aria-hidden="true">
+      <div class="intro-planet-float">
+        <div class="intro-planet">
+          <span class="intro-planet-glow"></span>
+          <span class="intro-ring-back"></span>
+          <span class="intro-sphere"></span>
+          <span class="intro-ring-front"></span>
+          <span class="intro-ring-line"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="intro-copy">
+      <p class="intro-eyebrow">A LITTLE UNIVERSE</p>
+      <h1 class="intro-title">Selice<span class="intro-dot">.</span></h1>
+      <p class="intro-subtitle">收集灵感，慢慢发光。</p>
+      <p class="intro-hint">一片属于我的小小星球，正在缓缓靠近</p>
+      <button class="intro-explore" id="intro-explore" type="button" disabled>
+        探索我的星球 <span class="intro-explore-arrow" aria-hidden="true">→</span>
+      </button>
+    </div>
+
+    <div class="intro-progress" aria-hidden="true"><span></span></div>
+    <button class="intro-skip" type="button" aria-label="跳过开场动画">跳过 SKIP</button>
+  </div>
+
+  <div class="gallery-stage" aria-hidden="true"><div class="gallery-planet"><span class="gallery-stage-sphere"></span><span class="gallery-stage-fold-back"></span><span class="gallery-stage-fold"></span></div></div>
   <div class="page-doodles" aria-hidden="true">
     <img class="page-doodle page-doodle-heart" src="assets/sticker-heart.svg" alt="">
     <img class="page-doodle page-doodle-star" src="assets/sticker-star.svg" alt="">
@@ -40,6 +113,7 @@
         <a class="nav-link is-active" href="#top" aria-current="location">展厅</a>
         <a class="nav-link" href="#works">作品集</a>
         <a class="nav-link" href="#journal">集训感悟</a>
+        <a class="nav-link" href="#final-entry">结营作品</a>
         <a class="nav-link" href="#about">关于我</a>
       </nav>
       <a class="header-github" href="https://github.com/Selice-love" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
@@ -47,8 +121,19 @@
   </header>
 
   <main>
-    <section class="exhibition wrap" aria-labelledby="hero-title">
-      <div class="orbit-viewport" id="orbit-viewport" aria-label="无限环形作品总览" aria-describedby="orbit-help" tabindex="0">
+    <section class="overview-pair" aria-label="手绘与排版作品总览">
+      <div class="overview-pair-heading wrap">
+        <p class="section-kicker">SELICE'S SKETCHBOOK <img src="assets/sticker-star.svg" alt=""></p>
+        <h1 id="hero-title" aria-label="Selice. 收集灵感，慢慢发光。">
+          <span class="kinetic-word" aria-hidden="true"><span>S</span><span>e</span><span>l</span><span>i</span><span>c</span><span>e</span><span class="kinetic-dot">.</span></span>
+          <span class="kinetic-caption">收集灵感，慢慢发光。</span>
+        </h1>
+      </div>
+      <div class="overview-pair-inner">
+        <div class="overview-band overview-band-sketch">
+          <div class="overview-band-label" aria-hidden="true"><strong>手绘</strong><span>SKETCHES</span></div>
+    <section class="exhibition" id="sketchbook-showcase" aria-label="手绘作品总览">
+      <div class="orbit-viewport" id="orbit-viewport" aria-label="手绘作品螺旋总览">
         <div class="orbit-collage" aria-hidden="true">
           <span class="studio-paper studio-paper-left"></span>
           <span class="studio-paper studio-paper-right"></span>
@@ -60,36 +145,83 @@
         </div>
         <div class="orbit-track" aria-hidden="true"></div>
         <div class="orbit-track orbit-track-inner" aria-hidden="true"></div>
-        <div class="orbit-center">
-          <p class="section-kicker orbit-kicker">SELICE'S SKETCHBOOK <img src="assets/sticker-star.svg" alt=""></p>
-          <h1 id="hero-title" aria-label="Selice. 收集灵感，慢慢发光。">
-            <span class="kinetic-word" aria-hidden="true"><span>S</span><span>e</span><span>l</span><span>i</span><span>c</span><span>e</span><span class="kinetic-dot">.</span></span>
-            <span class="kinetic-caption">收集灵感，慢慢发光。</span>
-          </h1>
-          <p class="orbit-intro"><span>工业设计手绘集训</span><span class="orbit-intro-divider" aria-hidden="true"> · </span><span><strong id="orbit-work-count">21</strong> 件精选作品</span></p>
-          <span class="orbit-center-note">从线条、结构到色彩，让想法慢慢成形。</span>
-        </div>
         <div class="orbit-stage" id="orbit-stage"></div>
-        <div class="orbit-product" aria-live="off">
-          <p id="orbit-product-meta" class="orbit-product-meta"></p>
-          <p id="orbit-product-name" class="orbit-product-name"></p>
-        </div>
-        <div class="cursor-sparks" aria-hidden="true"></div>
       </div>
-      <div class="orbit-toolbar">
-        <div class="orbit-context">
-          <p class="orbit-detail" id="orbit-detail">精选 · 设计表现</p>
-          <p id="orbit-help">滚轮或拖动浏览 · 悬停放大 · 点击看图</p>
+    </section>
         </div>
-        <div class="orbit-controls" role="group" aria-label="环形总览控制">
-          <button class="orbit-prev" type="button" aria-label="上一件作品">←</button>
-          <button class="orbit-play" type="button" aria-label="暂停自动旋转" aria-pressed="true"><span aria-hidden="true">Ⅱ</span><span class="orbit-play-label">暂停</span></button>
-          <button class="orbit-next" type="button" aria-label="下一件作品">→</button>
-          <button class="orbit-replay" type="button" aria-label="重播入场动画"><span aria-hidden="true">↻</span><span class="orbit-replay-label">重播</span></button>
-        </div>
-        <a class="orbit-enter" href="#spiral-gallery">开始探索 <span aria-hidden="true">↘</span></a>
+
+        <div class="overview-band overview-band-layout">
+          <div class="overview-band-label" aria-hidden="true"><strong>排版</strong><span>EDITORIAL</span></div>
+    <section class="layout-overview" id="layout-overview" aria-label="排版作品总览">
+      <div class="layout-overview-viewport" id="layout-overview-viewport" aria-label="排版作品螺旋总览">
+        <div class="layout-overview-grid" aria-hidden="true"></div>
+        <div class="layout-overview-pages" id="layout-overview-pages"></div>
       </div>
-      <noscript><p>请启用 JavaScript 来浏览环形展厅。</p></noscript>
+    </section>
+        </div>
+      </div>
+    </section>
+
+    <section class="parallel-galleries" aria-label="手绘与排版的深入展示">
+      <div class="parallel-galleries-grid">
+    <section class="layout-section" id="layout-lab" aria-labelledby="layout-title">
+      <div class="wrap layout-section-inner">
+        <div class="section-heading layout-heading">
+          <div>
+            <p class="section-kicker">EDITORIAL PRESS</p>
+            <h2 id="layout-title">排版试印室 <span class="heading-note">Editorial press.</span></h2>
+          </div>
+          <p class="section-description">在画框内滚动翻页，或用箭头切换。</p>
+        </div>
+
+        <div class="layout-press-track" id="layout-press-track" tabindex="0" role="region" aria-label="排版作品翻页区域" aria-describedby="layout-press-help">
+          <div class="layout-press" id="layout-press" aria-label="排版作品动态翻页展厅">
+            <div class="layout-press-grid" aria-hidden="true"></div>
+            <div class="layout-press-rules" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div class="layout-press-ink" aria-hidden="true"></div>
+
+            <div class="layout-press-info">
+              <p class="layout-press-overline"><span>LAYOUT / PRINT STUDY</span><span id="layout-total">31 PAGES</span></p>
+              <p class="layout-press-index" id="layout-index">01 / 31</p>
+              <h3 id="layout-page-title">排版研究 · 01</h3>
+              <p id="layout-page-caption">每一页都从图像、文字与秩序开始。</p>
+              <span class="layout-press-line" aria-hidden="true"></span>
+              <p class="layout-press-direction" id="layout-press-help">框内滚动翻页 <span aria-hidden="true">↕</span></p>
+            </div>
+
+            <div class="layout-page-stack" aria-hidden="true">
+              <span class="layout-stack-sheet layout-stack-sheet-one"></span>
+              <span class="layout-stack-sheet layout-stack-sheet-two"></span>
+              <span class="layout-stack-sheet layout-stack-sheet-three"></span>
+            </div>
+
+            <div class="layout-page-stage">
+              <button class="layout-page layout-page-prev" type="button" tabindex="-1" aria-hidden="true">
+                <span class="layout-page-paper"><img alt=""></span>
+              </button>
+              <button class="layout-page layout-page-current" type="button" aria-label="查看当前排版作品">
+                <span class="layout-page-paper"><img alt=""></span>
+                <span class="layout-page-crop layout-page-crop-top" aria-hidden="true"></span>
+                <span class="layout-page-crop layout-page-crop-bottom" aria-hidden="true"></span>
+                <span class="layout-page-peel" aria-hidden="true"></span>
+              </button>
+              <button class="layout-page layout-page-next" type="button" tabindex="-1" aria-hidden="true">
+                <span class="layout-page-paper"><img alt=""></span>
+              </button>
+            </div>
+
+            <div class="layout-press-footer">
+              <div class="layout-press-progress" aria-hidden="true"><span></span></div>
+              <span class="layout-press-progress-label">PAGE <strong id="layout-progress-label">01</strong></span>
+              <div class="layout-press-controls" role="group" aria-label="排版作品控制">
+                <button class="layout-prev" type="button" aria-label="上一张排版作品">←</button>
+                <button class="layout-open" type="button">打开大图 <span aria-hidden="true">↗</span></button>
+                <button class="layout-next" type="button" aria-label="下一张排版作品">→</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <section class="collection-section wrap" id="spiral-gallery" aria-labelledby="spiral-title">
@@ -119,6 +251,9 @@
             <button class="spiral-view" type="button">查看作品 <span aria-hidden="true">↗</span></button>
           </div>
         </div>
+      </div>
+    </section>
+
       </div>
     </section>
 
@@ -223,7 +358,7 @@
       <div class="section-heading">
         <div>
           <p class="section-kicker">SELECTED &amp; COLLECTED</p>
-          <h2 id="works-title">我的作品集 <span class="heading-note">Works.</span></h2>
+          <h2 id="works-title">我的手绘作品 <span class="heading-note">Works.</span></h2>
         </div>
         <p class="section-description">把练习的痕迹一点点收入这里。<br>点击图片，近距离看看每件作品。</p>
       </div>
@@ -246,6 +381,20 @@
       </div>
     </section>
 
+    <section class="final-entry wrap" id="final-entry" aria-labelledby="final-entry-title">
+      <div class="final-entry-card">
+        <div class="final-entry-copy">
+          <p class="section-kicker">FINAL PROJECT · 结营作品</p>
+          <h2 id="final-entry-title">结营作品 <span class="heading-note">Rotate it.</span></h2>
+          <p>RoutTek 盲控滚轮装置：从手绘推演到 Rhino 建模，把骑行途中的盲操作变成手里能转、能按的实体。拖动模型，换个角度看看。</p>
+          <a class="text-link" href="final-work.html">进入结营作品 <span aria-hidden="true">↗</span></a>
+        </div>
+        <a class="final-entry-visual" href="final-work.html" aria-label="查看结营作品">
+          <img src="assets/final/poster-thumb.webp" alt="结营作品展板缩略图" loading="lazy">
+          <span class="final-entry-badge">3D · 可旋转</span>
+        </a>
+      </div>
+    </section>
     <section class="about wrap section" id="about" aria-labelledby="about-title">
       <div class="about-stamp" aria-hidden="true"><span>HELLO,</span><span class="about-flower">✳</span><span>IT'S ME!</span></div>
       <div class="about-copy">
@@ -256,6 +405,7 @@
       </div>
       <div class="about-signature" aria-hidden="true">Selice<img src="assets/sticker-heart.svg" alt=""></div>
     </section>
+
   </main>
   <footer class="site-footer wrap"><span>© 2026 Selice · 我的小小星球</span><a href="#top">回到顶部 <span aria-hidden="true">↑</span></a></footer>
 

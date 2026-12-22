@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#030407">
+  <meta name="description" content="Selice 的结营作品：RoutTek 盲控滚轮装置。可旋转的 3D 模型与完整展板。">
+  <title>结营作品 · Selice 小小创作手帐</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="style.css?v=20261220e">
+  <link rel="stylesheet" href="paper-texture.css?v=20261222g">
+  <style>
+    /* ===== 结营作品页 · 沿用主站变量与纸张风格 ===== */
+    .final-hero { position: relative; padding: 74px 0 34px; }
+    .final-hero::after {
+      content: ""; position: absolute; right: 5%; top: 34px; width: 118px; height: 30px;
+      background: #e2a45a80; transform: rotate(9deg); border-radius: 2px; pointer-events: none;
+    }
+    .final-hero .section-kicker { display: flex; align-items: center; gap: 9px; }
+    .final-hero .section-kicker img { width: 17px; height: 17px; }
+    .final-hero h1 {
+      margin: 0; font: 700 clamp(42px, 7.2vw, 88px)/1.02 var(--serif); letter-spacing: -.065em;
+      color: #fff; text-shadow: 0 2px 10px #2f234f80;
+    }
+    .final-hero h1 .final-en { display: block; color: #cbb2fa; }
+    .final-hero h1 .final-zh { display: block; font-size: .52em; letter-spacing: -.04em; margin-top: 8px; }
+    .final-hero-lead { max-width: 640px; margin: 22px 0 0; color: #c6bfd2; font-size: 14px; line-height: 1.9; }
+    .final-hero-lead strong { color: #d8c8ff; font-weight: 600; }
+    .final-meta { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 22px; }
+    .final-chip {
+      border: 1px solid var(--line); border-radius: 99px; padding: 6px 14px;
+      font-size: 11px; letter-spacing: .04em; color: var(--muted); background: #fffdf8aa;
+    }
+    .final-chip b { color: var(--purple-dark); font-weight: 600; }
+
+    .final-showcase {
+      display: grid; grid-template-columns: minmax(0, 1.42fr) minmax(280px, .58fr);
+      gap: 32px; align-items: start; padding-bottom: 66px;
+    }
+    .viewer-shell {
+      position: relative; isolation: isolate; overflow: hidden; aspect-ratio: 1.24;
+      border: 1px solid #cbbdda; border-radius: 6px; background: #efebe2;
+      box-shadow: 0 10px 26px #68546d18, inset 0 0 0 6px #fffdf855;
+    }
+    .viewer-shell::before {
+      content: ""; position: absolute; z-index: -1; left: 50%; top: 57%;
+      width: 52%; height: 13%; transform: translate(-50%, -50%);
+      background: radial-gradient(ellipse, #3c2f4a3d 0%, #3c2f4a00 70%);
+    }
+    #viewer-canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+    #viewer-canvas:active { cursor: grabbing; }
+    .viewer-corner { position: absolute; width: 19px; height: 19px; border-color: #a99acc; pointer-events: none; }
+    .viewer-corner.tl { left: 14px; top: 14px; border-left: 1px solid; border-top: 1px solid; }
+    .viewer-corner.tr { right: 14px; top: 14px; border-right: 1px solid; border-top: 1px solid; }
+    .viewer-corner.bl { left: 14px; bottom: 14px; border-left: 1px solid; border-bottom: 1px solid; }
+    .viewer-corner.br { right: 14px; bottom: 14px; border-right: 1px solid; border-bottom: 1px solid; }
+    .viewer-label {
+      position: absolute; left: 22px; top: 21px; font-size: 10px; letter-spacing: .16em;
+      color: var(--purple-dark); font-weight: 700; pointer-events: none;
+    }
+    .viewer-hint {
+      position: absolute; left: 22px; bottom: 20px; font-size: 11px; color: var(--muted);
+      background: #fffdf8d9; border: 1px solid var(--line); border-radius: 99px;
+      padding: 6px 12px; pointer-events: none; backdrop-filter: blur(4px);
+    }
+    .viewer-controls { position: absolute; right: 18px; top: 18px; display: flex; gap: 7px; flex-wrap: wrap; justify-content: flex-end; }
+    .viewer-btn {
+      border: 1px solid var(--line); border-radius: 99px; background: #fffdf8e8;
+      color: var(--purple-dark); font-size: 11px; padding: 7px 12px; line-height: 1;
+      transition: background .2s, border-color .2s, transform .2s; backdrop-filter: blur(4px);
+    }
+    .viewer-btn:hover { background: var(--lilac); border-color: var(--purple); transform: translateY(-1px); }
+    .viewer-btn[aria-pressed="true"] { background: var(--purple-dark); color: #fff; border-color: var(--purple-dark); }
+    .viewer-loading {
+      position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 13px;
+      background: #efebe2; color: var(--muted); font-size: 12px; transition: opacity .4s, visibility .4s;
+    }
+    .viewer-loading.is-hidden { opacity: 0; visibility: hidden; }
+    .viewer-loading .spin {
+      width: 34px; height: 34px; border: 2px solid #d6cfe3; border-top-color: var(--purple);
+      border-radius: 50%; animation: viewer-spin .8s linear infinite;
+    }
+    .viewer-loading .bar { width: 152px; height: 2px; background: #d6cfe3; overflow: hidden; }
+    .viewer-loading .bar span { display: block; height: 100%; width: 0; background: var(--purple); transition: width .2s; }
+    @keyframes viewer-spin { to { transform: rotate(360deg); } }
+
+    .final-info {
+      position: relative; background: #fffdf8; border: 1px solid #dcd2c0; padding: 29px 25px 24px;
+      box-shadow: 8px 9px 0 #b9afd04d; transform: rotate(.5deg);
+    }
+    .final-info::before {
+      content: ""; position: absolute; width: 86px; height: 23px; top: -13px; left: calc(50% - 43px);
+      background: #d9cb85a6; transform: rotate(-4deg);
+    }
+    .final-info h3 { margin: 0 0 4px; font: 650 27px/1.3 var(--serif); letter-spacing: -.045em; color: var(--ink); }
+    .final-info .final-sub { margin: 0 0 18px; color: var(--purple-dark); font-size: 11px; letter-spacing: .1em; }
+    .final-info p { margin: 0 0 14px; color: var(--muted); font-size: 13px; line-height: 1.85; }
+    .final-info dl { margin: 0; border-top: 1px solid var(--line); }
+    .final-info dl > div { display: grid; grid-template-columns: 76px 1fr; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+    .final-info dt { color: var(--muted); font-size: 11px; letter-spacing: .03em; }
+    .final-info dd { margin: 0; font-size: 12px; color: var(--ink); }
+    .final-note {
+      margin-top: 19px !important; padding: 12px 14px; background: #f0ebf8;
+      border-left: 2px solid var(--purple); font-size: 12px !important; color: #5e5669 !important;
+    }
+
+    .final-poster { padding-bottom: 72px; }
+    .poster-heading { display: flex; align-items: end; justify-content: space-between; gap: 22px; margin-bottom: 22px; }
+    .poster-heading h2 { color: #fff; text-shadow: 0 2px 10px #2f234f80; }
+    .poster-heading h2 .heading-note { color: #cbb2fa; }
+    .poster-frame {
+      position: relative; padding: 17px; background: #fffdf8; border: 1px solid #dcd2c0;
+      box-shadow: 9px 10px 0 #b9afd04d;
+    }
+    .poster-frame::before {
+      content: ""; position: absolute; width: 92px; height: 25px; top: -13px; left: 9%;
+      background: #d9cb85a6; transform: rotate(5deg);
+    }
+    .poster-open {
+      display: block; width: 100%; border: 0; background: none; padding: 0; overflow: hidden; cursor: zoom-in;
+    }
+    .poster-open img { width: 100%; height: auto; border: 1px solid #e4ded4; transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+    .poster-open:hover img { transform: scale(1.012); }
+    .poster-actions { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 16px; flex-wrap: wrap; }
+    .poster-actions span { color: var(--muted); font-size: 11px; }
+    .poster-actions a {
+      display: inline-flex; align-items: center; gap: 7px; color: var(--purple-dark);
+      border: 1px solid var(--line); border-radius: 99px; padding: 8px 15px; font-size: 12px; transition: background .2s, border-color .2s;
+    }
+    .poster-actions a:hover { background: var(--lilac); border-color: var(--purple); }
+
+    .final-outro {
+      border-top: 1px solid var(--line); padding: 42px 0 66px; text-align: center;
+    }
+    .final-outro .divider-flower { display: block; margin-bottom: 15px; }
+    .final-outro p { margin: 0 0 18px; color: #c6bfd2; font-size: 13px; }
+    .final-outro .text-link { font-size: 13px; }
+
+    .poster-dialog { padding: 0; width: min(1080px, calc(100vw - 34px)); max-height: calc(100dvh - 34px); border: 1px solid var(--line); border-radius: 7px; background: #fffdf8; overflow: hidden; }
+    .poster-dialog::backdrop { background: #1c1928d9; backdrop-filter: blur(5px); }
+    .poster-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 17px; border-bottom: 1px solid var(--line); }
+    .poster-dialog-head strong { font: 600 17px/1.3 var(--serif); letter-spacing: -.03em; }
+    .poster-dialog-head button { border: 1px solid var(--line); border-radius: 50%; width: 34px; height: 34px; background: transparent; font-size: 21px; line-height: 1; }
+    .poster-dialog-head button:hover { background: var(--lilac); }
+    .poster-dialog-body { overflow: auto; max-height: calc(100dvh - 92px); background: #e9e5df; text-align: center; }
+    .poster-dialog-body img { width: 100%; height: auto; }
+
+    @media (max-width: 1050px) {
+      .final-showcase { grid-template-columns: 1fr; }
+      .final-info { transform: none; box-shadow: 6px 7px 0 #b9afd04d; }
+    }
+    @media (max-width: 760px) {
+      .final-hero { padding-top: 52px; }
+      .final-hero::after { width: 76px; height: 20px; right: 4%; top: 22px; }
+      .viewer-shell { aspect-ratio: 1; }
+      .viewer-hint { left: 14px; bottom: 14px; font-size: 10px; }
+      .viewer-controls { right: 12px; top: 12px; gap: 5px; }
+      .viewer-btn { font-size: 10px; padding: 6px 9px; }
+      .viewer-label { left: 16px; top: 14px; font-size: 9px; }
+      .poster-heading { flex-direction: column; align-items: start; }
+      .poster-frame { padding: 9px; box-shadow: 5px 6px 0 #b9afd04d; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .viewer-loading .spin { animation: none; }
+      .poster-open img { transition: none; }
+    }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./assets/final/vendor/three.module.js",
+      "three/addons/": "./assets/final/vendor/addons/"
+    }
+  }
+  </script>
+  <script type="module" src="assets/final/viewer.js"></script>
+</head>
+<body id="top">
+  <div class="page-doodles" aria-hidden="true">
+    <img class="page-doodle page-doodle-star" src="assets/sticker-star.svg" alt="">
+    <img class="page-doodle page-doodle-compass" src="assets/decor/compass-doodle.svg" alt="">
+    <img class="page-doodle page-doodle-sparkles" src="assets/decor/sparkles.svg" alt="">
+  </div>
+  <a class="skip-link" href="#final-showcase">跳到作品内容</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html" aria-label="Selice，返回首页"><span class="brand-flower" aria-hidden="true">✳</span> Selice<span class="brand-period">.</span></a>
+      <nav class="navigation" aria-label="主导航">
+        <a class="nav-link" href="index.html">展厅</a>
+        <a class="nav-link" href="index.html#works">作品集</a>
+        <a class="nav-link" href="index.html#journal">集训感悟</a>
+        <a class="nav-link" href="index.html#about">关于我</a>
+        <a class="nav-link is-active" href="final-work.html" aria-current="page">结营作品</a>
+      </nav>
+      <a class="header-github" href="https://github.com/Selice-love" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main>
+    <section class="final-hero wrap" aria-labelledby="final-title">
+      <p class="section-kicker">FINAL PROJECT · 2026 <img src="assets/sticker-star.svg" alt=""></p>
+      <h1 id="final-title">
+        <span class="final-en">RoutTek.</span>
+        <span class="final-zh">盲控滚轮装置</span>
+      </h1>
+      <p class="final-hero-lead">
+        从 <strong>From route to click, provides convenience.</strong> 这一句开始，
+        把骑行途中的盲操作问题，一点点推演成手里能转、能按、能看见的实体。
+        下面是它的 3D 模型——<strong>拖动换个角度</strong>，看看它从草图里走出来的样子。
+      </p>
+      <div class="final-meta">
+        <span class="final-chip"><b>类型</b> · 工业设计 / 交互装置</span>
+        <span class="final-chip"><b>工具</b> · Rhino 建模</span>
+        <span class="final-chip"><b>展示</b> · 可旋转 3D + 展板</span>
+      </div>
+    </section>
+
+    <section class="final-showcase wrap" id="final-showcase" aria-label="3D 模型展示">
+      <div>
+        <div class="viewer-shell" id="viewer-shell">
+          <span class="viewer-corner tl"></span><span class="viewer-corner tr"></span>
+          <span class="viewer-corner bl"></span><span class="viewer-corner br"></span>
+          <span class="viewer-label">ROUTTEK / 3D VIEW</span>
+          <canvas id="viewer-canvas" aria-label="可旋转的盲控滚轮装置 3D 模型"></canvas>
+          <div class="viewer-controls" role="group" aria-label="3D 模型控制">
+            <button class="viewer-btn" id="viewer-reset" type="button">↺ 重置视角</button>
+            <button class="viewer-btn" id="viewer-rotate" type="button" aria-pressed="true">⟳ 自动旋转</button>
+            <button class="viewer-btn" id="viewer-wire" type="button" aria-pressed="false">◇ 线框</button>
+          </div>
+          <p class="viewer-hint">拖动旋转 · 滚轮 / 双指缩放</p>
+          <div class="viewer-loading" id="viewer-loading" role="status">
+            <span class="spin" aria-hidden="true"></span>
+            <span>正在展开模型…</span>
+            <span class="bar" aria-hidden="true"><span></span></span>
+          </div>
+        </div>
+      </div>
+
+      <aside class="final-info" aria-label="作品说明">
+        <h3>盲控滚轮装置</h3>
+        <p class="final-sub">ROUTTEK / BLIND-CONTROL ROLLER</p>
+        <p>面向电动车外卖骑手的手机遥控配件。把常用操作从「低头点屏」变成「盲手滚轮」，在骑行中保持视线向前。</p>
+        <dl>
+          <div><dt>设计目标</dt><dd>减少骑行分心，提升盲操作安全性</dd></div>
+          <div><dt>核心交互</dt><dd>滚轮 + 按键，对应滑动与确认</dd></div>
+          <div><dt>建模方式</dt><dd>Rhino 曲面建模，STEP 转网页 3D</dd></div>
+          <div><dt>展示方式</dt><dd>实时旋转 / 缩放 / 线框查看</dd></div>
+        </dl>
+        <p class="final-note">小提示：点「线框」可以看清结构分件；拖拽时自动旋转会暂停，再点一次按钮即可恢复。</p>
+      </aside>
+    </section>
+
+    <section class="final-poster wrap" aria-labelledby="poster-title">
+      <div class="poster-heading">
+        <div>
+          <p class="section-kicker">DESIGN BOARD</p>
+          <h2 id="poster-title">结营展板 <span class="heading-note">The board.</span></h2>
+        </div>
+        <p class="section-description">点击展板可放大查看细节。</p>
+      </div>
+      <div class="poster-frame">
+        <button class="poster-open" id="poster-open" type="button" aria-label="放大查看结营展板">
+          <img src="assets/final/poster.webp" alt="RoutTek 盲控滚轮装置结营展板：设计说明、用户痛点、草图推演、产品细节、交互说明与使用场景" loading="lazy">
+        </button>
+        <div class="poster-actions">
+          <span>设计说明 · 用户画像 · 草图推演 · 细节展示 · 交互说明 · 使用场景</span>
+          <a href="assets/final/poster.png" target="_blank" rel="noopener noreferrer">查看原始高清图 ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="final-outro wrap" aria-label="结语">
+      <span class="divider-flower" aria-hidden="true">✳</span>
+      <p>一张展板收住这段练习，但模型还可以一直转下去。</p>
+      <a class="text-link" href="index.html">回到我的小小星球 <span aria-hidden="true">↗</span></a>
+    </section>
+  </main>
+
+  <footer class="site-footer wrap">
+    <span>© 2026 Selice · 我的小小星球</span>
+    <a href="#top">回到顶部 <span aria-hidden="true">↑</span></a>
+  </footer>
+
+  <dialog class="poster-dialog" id="poster-dialog" aria-labelledby="poster-dialog-title">
+    <div class="poster-dialog-head">
+      <strong id="poster-dialog-title">结营展板 · RoutTek 盲控滚轮装置</strong>
+      <button type="button" id="poster-close" aria-label="关闭展板预览">×</button>
+    </div>
+    <div class="poster-dialog-body">
+      <img src="assets/final/poster.webp" alt="放大的结营展板">
+    </div>
+  </dialog>
+</body>
+</html>

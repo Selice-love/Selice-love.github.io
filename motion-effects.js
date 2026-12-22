@@ -149,7 +149,7 @@ function initializePageMotion() {
   paintScroll();
 
   viewport.addEventListener('pointermove', event => {
-    if (motionPreference.matches || event.pointerType !== 'mouse' || viewport.classList.contains('is-dragging') || viewport.classList.contains('is-intro')) return;
+    if (!sparkLayer || motionPreference.matches || event.pointerType !== 'mouse' || viewport.classList.contains('is-dragging') || viewport.classList.contains('is-intro')) return;
     const now = performance.now();
     if (lastSpark && (now - lastSparkTime < 38 || Math.hypot(event.clientX - lastSpark.x, event.clientY - lastSpark.y) < 24)) return;
     lastSpark = { x: event.clientX, y: event.clientY };
@@ -224,7 +224,7 @@ function initializePageMotion() {
     if (motionPreference.matches) {
       if (cardsObserver) cardsObserver.disconnect();
       document.querySelectorAll('.card-awaiting').forEach(card => card.classList.remove('card-awaiting'));
-      sparkLayer.replaceChildren();
+      sparkLayer?.replaceChildren();
     }
     requestPaint();
   });

@@ -1,11 +1,14 @@
 'use strict';
 
-const works = window.WORKS || [];
+const sketchWorks = window.WORKS || [];
+const layoutWorks = window.LAYOUT_WORKS || [];
+const works = [...sketchWorks, ...layoutWorks];
 const categories = {
   all: '全部作品',
   color: '彩色设计',
   sketch: '线稿构思',
-  practice: '基础训练'
+  practice: '基础训练',
+  layout: '排版任务'
 };
 
 const grid = document.querySelector('#work-grid');
@@ -160,11 +163,13 @@ lightbox.addEventListener('keydown', event => {
 });
 
 initializePaperRibbon();
-initializeExhibition(works, categories, openLightbox);
-initializeCollections(works, categories, openLightbox);
-initializeReflections(works, categories, openLightbox);
+initializeExhibition(sketchWorks, categories, openLightbox);
+initializeCollections(sketchWorks, categories, openLightbox);
+initializeReflections(sketchWorks, categories, openLightbox);
+initializeLayoutOverview(layoutWorks, openLightbox);
+initializeLayoutPress(layoutWorks, openLightbox);
 
-const featuredWorks = ['work-25', 'work-01', 'work-11', 'work-23'].map(id => works.find(work => work.id === id)).filter(Boolean);
+const featuredWorks = ['work-25', 'work-01', 'work-11', 'work-23'].map(id => sketchWorks.find(work => work.id === id)).filter(Boolean);
 const featureList = document.querySelector('.featured-list');
 const featurePreview = document.querySelector('.featured-preview');
 let selectedFeature = 0;
@@ -210,14 +215,14 @@ document.querySelector('.feature-next').addEventListener('click', () => selectFe
 selectFeature(0);
 
 const navLinks = [...document.querySelectorAll('.nav-link')];
-const pageSections = ['spiral-gallery', 'free-stickers', 'journal', 'training-calendar', 'works', 'about'].map(id => document.getElementById(id)).filter(Boolean);
+const pageSections = ['spiral-gallery', 'free-stickers', 'journal', 'training-calendar', 'works', 'layout-lab', 'about'].map(id => document.getElementById(id)).filter(Boolean);
 let navFrame = 0;
 function updateNavigation() {
   const threshold = Math.max(130, window.innerHeight * .35);
   let active = '#top';
   pageSections.forEach(section => {
     if (section.parentElement.getBoundingClientRect().top <= threshold) {
-      active = ['spiral-gallery', 'free-stickers'].includes(section.id)
+      active = ['spiral-gallery', 'free-stickers', 'layout-lab'].includes(section.id)
         ? '#works'
         : section.id === 'training-calendar'
           ? '#journal'

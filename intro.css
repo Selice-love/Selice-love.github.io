@@ -1,0 +1,475 @@
+/* ===========================================================
+   Selice · 宇宙启动页  Intro / Splash
+   打开网站先播放：土星在星空里缓慢环绕入场 → 探索按钮 → 展厅
+   =========================================================== */
+
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: #fff8f2;
+  background:
+    radial-gradient(ellipse 120% 90% at 50% 42%, #2b1b40 0%, #170d26 42%, #09050f 78%, #050308 100%);
+  transition: opacity .95s ease, transform 1.1s cubic-bezier(.4, 0, .2, 1), visibility 1.1s;
+}
+body.intro-active { overflow: hidden; }
+.intro.is-leaving {
+  opacity: 0;
+  transform: scale(1.14);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* ---------- 星空 ---------- */
+.intro-sky { position: absolute; inset: 0; pointer-events: none; }
+.intro-star {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0;
+  animation: intro-twinkle var(--tw, 4s) ease-in-out var(--delay, 0s) infinite alternate;
+  will-change: transform, opacity;
+}
+.intro-star--big { box-shadow: 0 0 6px 1px #fff9, 0 0 14px 2px #cbb2fa66; }
+.intro-star--big::before,
+.intro-star--big::after {
+  content: "";
+  position: absolute;
+  left: 50%; top: 50%;
+  background: linear-gradient(90deg, transparent, #fff9, transparent);
+  transform: translate(-50%, -50%);
+}
+.intro-star--big::before { width: 220%; height: 1px; }
+.intro-star--big::after { width: 1px; height: 220%; background: linear-gradient(180deg, transparent, #fff9, transparent); }
+@keyframes intro-twinkle {
+  0%   { opacity: var(--lo, .18); transform: scale(.7); }
+  100% { opacity: var(--hi, .95); transform: scale(1.15); }
+}
+
+/* ---------- 星云 ---------- */
+.intro-nebula {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(54px);
+  opacity: 0;
+  pointer-events: none;
+  animation: intro-nebula-in 2.4s ease-out .2s forwards, intro-nebula-drift var(--drift, 16s) ease-in-out 2.6s infinite alternate;
+}
+.intro-nebula--one {
+  width: 58vw; height: 44vw; left: -8vw; top: -6vw;
+  background: radial-gradient(circle, #6c4bb08a 0%, #4b2c7a52 45%, transparent 72%);
+}
+.intro-nebula--two {
+  width: 52vw; height: 40vw; right: -10vw; bottom: -8vw;
+  background: radial-gradient(circle, #a45c946e 0%, #6c3a8050 45%, transparent 72%);
+  --drift: 19s;
+}
+.intro-nebula--three {
+  width: 42vw; height: 30vw; left: 30vw; top: 46vh;
+  background: radial-gradient(circle, #4a6fb368 0%, #2f3f7a44 48%, transparent 72%);
+  --drift: 22s;
+}
+@keyframes intro-nebula-in { to { opacity: .85; } }
+@keyframes intro-nebula-drift {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(var(--dx, 4vw), var(--dy, -3vh), 0) scale(1.12); }
+}
+
+/* ---------- 星轨 ---------- */
+.intro-tracks { position: absolute; inset: 0; pointer-events: none; opacity: 0; animation: intro-fade-in 2s ease-out .6s forwards; }
+.intro-track {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 78vw; height: 30vw;
+  border: 1px solid #cbb2fa2e;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) rotate(-16deg);
+}
+.intro-track--two { width: 58vw; height: 21vw; transform: translate(-50%, -50%) rotate(-16deg) scaleX(1.04); border-color: #e8d9ff20; }
+.intro-track--three { width: 100vw; height: 40vw; transform: translate(-50%, -50%) rotate(-16deg); border-style: dashed; border-color: #fff3d414; }
+@keyframes intro-fade-in { to { opacity: 1; } }
+
+/* ---------- 纵深层：星轨隧道 + 漂浮纸屑 + 光斑 ---------- */
+/* 从中心向外扩散的同心椭圆，配合透视形成向纵深延伸的隧道 */
+.intro-tunnel {
+  position: absolute;
+  left: 50%; top: 42%;
+  width: 1px; height: 1px;
+  z-index: 1;
+  transform-style: preserve-3d;
+  pointer-events: none;
+  opacity: 0;
+  animation: intro-fade-in 2.4s ease-out .8s forwards;
+}
+.intro-tunnel-ring {
+  position: absolute;
+  left: 0; top: 0;
+  border: 1px solid #e8d9ff1f;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) rotateX(64deg);
+  box-shadow: 0 0 18px #cbb2fa0d, inset 0 0 18px #cbb2fa0d;
+  animation: intro-tunnel-pulse var(--tp, 9s) ease-in-out var(--td, 0s) infinite alternate;
+}
+.intro-tunnel-ring:nth-child(1) { width: 34vw; height: 34vw; }
+.intro-tunnel-ring:nth-child(2) { width: 58vw; height: 58vw; border-color: #e8d9ff18; --td: -2s; }
+.intro-tunnel-ring:nth-child(3) { width: 86vw; height: 86vw; border-color: #e8d9ff12; --td: -4s; }
+.intro-tunnel-ring:nth-child(4) { width: 120vw; height: 120vw; border-style: dashed; border-color: #fff3d40d; --td: -6s; }
+@keyframes intro-tunnel-pulse {
+  0%   { transform: translate(-50%, -50%) rotateX(64deg) rotateZ(0deg) scale(.96); opacity: .5; }
+  100% { transform: translate(-50%, -50%) rotateX(64deg) rotateZ(28deg) scale(1.06); opacity: 1; }
+}
+
+/* 漂浮的纸屑/星尘碎片：缓慢旋转飘落，制造近景纵深 */
+.intro-mote {
+  position: absolute;
+  width: var(--ms, 6px);
+  height: var(--ms, 6px);
+  z-index: 2;
+  background: linear-gradient(135deg, #fff8e8cc, #d7c5e966 55%, #cbb2fa55);
+  box-shadow: 0 0 8px #fff6e055;
+  clip-path: polygon(20% 0, 100% 18%, 82% 100%, 0 78%);
+  opacity: 0;
+  animation: intro-mote-drift var(--mdur, 18s) linear var(--mdelay, 0s) infinite;
+  will-change: transform, opacity;
+}
+@keyframes intro-mote-drift {
+  0%   { opacity: 0; transform: translate3d(0, -12vh, 0) rotate(0deg); }
+  12%  { opacity: var(--mop, .7); }
+  85%  { opacity: var(--mop, .7); }
+  100% { opacity: 0; transform: translate3d(var(--mdx, 8vw), 108vh, 0) rotate(420deg); }
+}
+
+/* 镜头光斑：土星旁的一抹柔光 */
+.intro-flare {
+  position: absolute;
+  left: 50%; top: 30%;
+  width: 46vw; height: 46vw;
+  max-width: 560px; max-height: 560px;
+  z-index: 2;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 62% 40%, #fff8e026 0%, transparent 8%),
+    radial-gradient(circle at 62% 40%, #e8d9ff1a 0%, transparent 22%),
+    radial-gradient(ellipse at 60% 42%, #cbb2fa14 0%, transparent 55%);
+  border-radius: 50%;
+  opacity: 0;
+  animation: intro-flare-in 3s ease-out 1.1s forwards, intro-flare-breathe 8s ease-in-out 4s infinite alternate;
+}
+@keyframes intro-flare-in { to { opacity: .9; } }
+@keyframes intro-flare-breathe { from { transform: translate(-50%, -50%) scale(1); } to { transform: translate(-50%, -50%) scale(1.08); } }
+
+/* ---------- 流星 ---------- */
+.intro-meteor {
+  position: absolute;
+  width: 180px; height: 1px;
+  background: linear-gradient(90deg, transparent, #fff9, #fff);
+  border-radius: 99px;
+  opacity: 0;
+  transform: rotate(-24deg);
+  filter: drop-shadow(0 0 6px #fff8);
+  animation: intro-meteor 7s ease-in var(--md, 1.5s) infinite;
+}
+.intro-meteor::after {
+  content: ""; position: absolute; right: -2px; top: 50%;
+  width: 4px; height: 4px; border-radius: 50%; background: #fff;
+  transform: translateY(-50%); box-shadow: 0 0 10px 3px #fff9;
+}
+@keyframes intro-meteor {
+  0%   { opacity: 0; transform: translate3d(var(--mx, 70vw), var(--my, -10vh), 0) rotate(-24deg) scaleX(.4); }
+  8%   { opacity: .95; }
+  22%  { opacity: 0; transform: translate3d(calc(var(--mx, 70vw) - 46vw), calc(var(--my, -10vh) + 20vh), 0) rotate(-24deg) scaleX(1); }
+  100% { opacity: 0; }
+}
+
+/* ---------- 土星 ---------- */
+.intro-planet-orbit {
+  position: absolute;
+  left: 50%; top: 34%;
+  width: min(40vw, 470px);
+  aspect-ratio: 1;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 3;
+  transform-style: preserve-3d;
+  animation: intro-planet-arrive 3.1s cubic-bezier(.2, .72, .22, 1) .35s forwards;
+  will-change: transform, opacity;
+}
+/* 探索时土星冲向镜头，与启动页一起淡出 */
+.intro-planet-orbit.is-warping {
+  animation: intro-planet-warp .95s cubic-bezier(.5, 0, .75, .4) forwards !important;
+}
+@keyframes intro-planet-warp {
+  0%   { opacity: 1; filter: blur(0); }
+  100% { opacity: 0; filter: blur(6px); transform: translate(-50%, -50%) scale(2.6) rotate(24deg); }
+}
+.intro-planet-float {
+  position: absolute;
+  inset: -14%;
+  animation: intro-planet-float 11s ease-in-out 3.4s infinite;
+  will-change: transform;
+}
+/* 沿着弧线绕转着飞到面前：结合 Y 轴旋转（露出环带侧面）与透视缩放 */
+@keyframes intro-planet-arrive {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) perspective(1100px)
+      translate3d(48vw, -40vh, -680px) rotateY(-118deg) rotateZ(-30deg) scale(.34);
+  }
+  30% { opacity: 1; }
+  62% {
+    transform: translate(-50%, -50%) perspective(1100px)
+      translate3d(-6vw, -4vh, 120px) rotateY(24deg) rotateZ(8deg) scale(1.04);
+  }
+  82% {
+    transform: translate(-50%, -50%) perspective(1100px)
+      translate3d(2vw, -1vh, 30px) rotateY(-9deg) rotateZ(-3deg) scale(.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) perspective(1100px)
+      translate3d(0, 0, 0) rotateY(0deg) rotateZ(0deg) scale(1);
+  }
+}
+@keyframes intro-planet-float {
+  0%, 100% { transform: translate3d(0, 0, 0) rotateY(0deg) rotateZ(0deg); }
+  50%      { transform: translate3d(6px, -14px, 0) rotateY(7deg) rotateZ(2.5deg); }
+}
+
+.intro-planet { position: absolute; inset: 0; }
+
+/* 光晕 */
+.intro-planet-glow {
+  position: absolute;
+  inset: -30%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #d8b8ff3b 0%, #b98fd11c 38%, transparent 66%);
+  filter: blur(12px);
+  animation: intro-glow-pulse 7s ease-in-out infinite alternate;
+}
+@keyframes intro-glow-pulse { from { opacity: .6; transform: scale(.96); } to { opacity: 1; transform: scale(1.08); } }
+
+/* 后环 */
+.intro-ring-back {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 172%; height: 60%;
+  transform: translate(-50%, -50%) rotate(-7deg);
+  border-radius: 50%;
+  -webkit-mask: radial-gradient(ellipse at center, transparent 0 40%, #000 41% 62%, transparent 63%);
+  mask: radial-gradient(ellipse at center, transparent 0 40%, #000 41% 62%, transparent 63%);
+  background-color: #fff5e7;
+  background-image:
+    linear-gradient(116deg, #fff8e8cc, #d7c5e988 46%, #f1d1b5aa 72%, #fffaf2cc),
+    url("assets/decor/crumpled-paper.jpg");
+  background-size: 100% 100%, cover;
+  background-blend-mode: multiply;
+  opacity: .76;
+  z-index: 0;
+}
+/* 球体 */
+.intro-sphere {
+  position: absolute;
+  z-index: 1;
+  left: 50%; top: 50%;
+  width: 66%; aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 31% 24%, #fffaf3 0 5%, #f2d9e2 14%, transparent 34%),
+    radial-gradient(circle at 38% 34%, #ead7e2 0 12%, #c4a4c6 42%, #92799c 70%, #4a3b5c 100%),
+    url("assets/decor/crumpled-paper.jpg");
+  background-size: 100% 100%, 100% 100%, cover;
+  background-blend-mode: screen, normal, multiply;
+  box-shadow:
+    inset -34px -28px 48px #30223dcc,
+    inset 12px 10px 28px #fffaf2b0,
+    0 0 40px #cab8dc55;
+}
+/* 前环（只显示下半，压在球体上） */
+.intro-ring-front {
+  position: absolute;
+  z-index: 2;
+  left: 50%; top: 50%;
+  width: 172%; height: 60%;
+  transform: translate(-50%, -50%) rotate(-7deg);
+  border-radius: 50%;
+  clip-path: inset(50% 0 0 0);
+  -webkit-mask: radial-gradient(ellipse at center, transparent 0 40%, #000 41% 62%, transparent 63%);
+  mask: radial-gradient(ellipse at center, transparent 0 40%, #000 41% 62%, transparent 63%);
+  background-color: #fff5e7;
+  background-image:
+    linear-gradient(116deg, #fff8e8cc, #d7c5e988 46%, #f1d1b5aa 72%, #fffaf2cc),
+    url("assets/decor/crumpled-paper.jpg");
+  background-size: 100% 100%, cover;
+  background-blend-mode: multiply;
+  opacity: .88;
+}
+/* 细环线 */
+.intro-ring-line {
+  position: absolute;
+  z-index: 3;
+  left: 50%; top: 50%;
+  width: 150%; height: 51%;
+  transform: translate(-50%, -50%) rotate(-7deg);
+  border: 1px solid #fffaf29e;
+  border-radius: 50%;
+  opacity: .55;
+}
+
+/* ---------- 文案 ---------- */
+.intro-copy {
+  position: absolute;
+  z-index: 4;
+  left: 0; right: 0;
+  bottom: clamp(70px, 13vh, 130px);
+  text-align: center;
+  padding: 0 24px;
+  pointer-events: none;
+}
+.intro-eyebrow,
+.intro-title,
+.intro-subtitle,
+.intro-hint,
+.intro-explore,
+.intro-skip { opacity: 0; }
+
+.intro-eyebrow {
+  margin: 0 0 14px;
+  font-size: 11px;
+  letter-spacing: .34em;
+  font-weight: 700;
+  color: #cbb2fa;
+  animation: intro-rise .9s ease-out 1.85s forwards;
+}
+.intro-title {
+  margin: 0;
+  font: 700 clamp(58px, 10vw, 132px)/.95 var(--serif);
+  letter-spacing: -.07em;
+  text-shadow: 0 6px 30px #0008, 0 0 60px #cbb2fa44;
+  animation: intro-rise 1s cubic-bezier(.2, .8, .2, 1) 2.05s forwards;
+}
+.intro-title .intro-dot { color: #cbb2fa; }
+.intro-subtitle {
+  margin: 16px 0 0;
+  font: italic 400 clamp(18px, 2.6vw, 30px)/1.3 var(--serif);
+  color: #f0e6f7;
+  animation: intro-rise 1s ease-out 2.4s forwards;
+}
+.intro-hint {
+  margin: 22px 0 0;
+  font-size: 12px;
+  letter-spacing: .06em;
+  color: #c9bfd6;
+  animation: intro-rise 1s ease-out 2.75s forwards;
+}
+@keyframes intro-rise {
+  from { opacity: 0; transform: translateY(26px); filter: blur(6px); }
+  to   { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+
+/* ---------- 探索按钮 ---------- */
+.intro-explore {
+  display: inline-flex;
+  align-items: center;
+  gap: 15px;
+  margin-top: 30px;
+  padding: 15px 30px;
+  border: 1px solid #e6d9ff66;
+  border-radius: 99px;
+  background: #ffffff12;
+  color: #fff8f2;
+  font: 600 14px/1 var(--sans);
+  letter-spacing: .12em;
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: background .35s, border-color .35s, transform .35s, box-shadow .35s;
+  animation: intro-rise 1s ease-out 3.1s forwards;
+}
+.intro-explore .intro-explore-arrow {
+  font-size: 19px; line-height: 1;
+  transition: transform .35s;
+}
+.intro-explore:hover:not(:disabled) {
+  background: #cbb2fa2e;
+  border-color: #e6d9ffcc;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 34px #0006, 0 0 0 6px #cbb2fa12;
+}
+.intro-explore:hover:not(:disabled) .intro-explore-arrow { transform: translateX(5px); }
+.intro-explore:disabled { cursor: default; }
+.intro-explore:focus-visible { outline: 2px solid #e6d9ff; outline-offset: 5px; }
+
+/* 载入进度条 */
+.intro-progress {
+  position: absolute;
+  left: 50%; bottom: 34px;
+  width: min(220px, 46vw);
+  height: 2px;
+  transform: translateX(-50%);
+  background: #ffffff24;
+  border-radius: 99px;
+  overflow: hidden;
+  z-index: 4;
+}
+.intro-progress span {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #cbb2fa, #fff5e7);
+  box-shadow: 0 0 10px #cbb2fa99;
+  animation: intro-progress 3.1s cubic-bezier(.3, .7, .3, 1) .4s forwards;
+}
+@keyframes intro-progress { to { width: 100%; } }
+.intro.is-ready .intro-progress { opacity: .28; transition: opacity .6s; }
+
+/* 跳过 */
+.intro-skip {
+  position: absolute;
+  z-index: 5;
+  top: 22px; right: 26px;
+  padding: 8px 14px;
+  border: 1px solid #ffffff2f;
+  border-radius: 99px;
+  background: transparent;
+  color: #cfc4dd;
+  font-size: 11px;
+  letter-spacing: .08em;
+  cursor: pointer;
+  pointer-events: auto;
+  animation: intro-fade-in 1s ease-out 3.4s forwards;
+  transition: color .25s, border-color .25s, background .25s;
+}
+.intro-skip:hover { color: #fff; border-color: #cbb2fa88; background: #cbb2fa1a; }
+.intro-skip:focus-visible { outline: 2px solid #e6d9ff; outline-offset: 4px; }
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 760px) {
+  .intro-planet-orbit { width: min(68vw, 330px); top: 30%; }
+  .intro-copy { bottom: clamp(60px, 12vh, 100px); }
+  .intro-title { font-size: clamp(52px, 16vw, 92px); }
+  .intro-nebula { filter: blur(38px); }
+  .intro-skip { top: 16px; right: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-star, .intro-nebula, .intro-tracks, .intro-meteor,
+  .intro-tunnel, .intro-tunnel-ring, .intro-mote, .intro-flare,
+  .intro-planet-orbit, .intro-planet-float, .intro-planet-glow,
+  .intro-eyebrow, .intro-title, .intro-subtitle, .intro-hint,
+  .intro-explore, .intro-skip, .intro-progress span {
+    animation: none !important;
+  }
+  .intro-star, .intro-nebula, .intro-tracks, .intro-tunnel, .intro-flare,
+  .intro-planet-orbit, .intro-eyebrow, .intro-title, .intro-subtitle, .intro-hint,
+  .intro-explore, .intro-skip { opacity: 1; }
+  .intro-mote { display: none; }
+  .intro-planet-orbit { transform: translate(-50%, -50%) !important; }
+  .intro-progress span { width: 100%; }
+}

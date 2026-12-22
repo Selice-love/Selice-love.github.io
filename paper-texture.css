@@ -2,7 +2,7 @@
    shadows survive the pastel colour wash. Each panel uses a separate crop. */
 :root {
   --crumpled-paper: url("assets/decor/crumpled-paper.jpg");
-  --gallery-canvas: #594563;
+  --gallery-canvas: #030407;
 }
 
 html {
@@ -15,21 +15,7 @@ body {
   isolation: isolate;
 }
 
-body::before {
-  background-image:
-    radial-gradient(circle at 11% 17%, #fffdf2 0 1px, transparent 1.8px),
-    radial-gradient(circle at 74% 28%, #d9c4ff 0 1px, transparent 2px),
-    radial-gradient(circle at 39% 71%, #fff4c7 0 1.1px, transparent 2.2px),
-    url("assets/decor/sparkles.svg"),
-    url("assets/decor/sparkles.svg"),
-    url("assets/decor/sparkles.svg"),
-    url("assets/decor/sparkles.svg");
-  background-size: 320px 320px, 430px 430px, 560px 560px, 46px 39px, 38px 32px, 42px 36px, 34px 29px;
-  background-position: 0 0, 90px 120px, 180px 40px, 8% 13%, 82% 24%, 25% 68%, 87% 76%;
-  background-repeat: repeat, repeat, repeat, no-repeat, no-repeat, no-repeat, no-repeat;
-  opacity: .64;
-  mix-blend-mode: normal;
-}
+body::before { display: none; }
 
 .gallery-stage {
   position: fixed;
@@ -38,14 +24,42 @@ body::before {
   overflow: hidden;
   pointer-events: none;
   contain: paint;
-  background:
-    radial-gradient(ellipse at 19% 12%, #f4cfdf3b, transparent 57%),
-    radial-gradient(ellipse at 91% 85%, #d1b2ee40, transparent 65%),
-    radial-gradient(ellipse at 50% 50%, #322b4938, transparent 75%);
+  background-color: var(--gallery-canvas);
+  background-image:
+    radial-gradient(circle at 19% 23%, #fffaf3e0 0 .8px, transparent 1.4px),
+    radial-gradient(circle at 77% 61%, #c9d8ffb3 0 .7px, transparent 1.3px),
+    radial-gradient(circle at 43% 82%, #fff4de99 0 .6px, transparent 1.2px),
+    radial-gradient(circle at 68% 17%, #dcd0f9ad 0 .9px, transparent 1.6px),
+    radial-gradient(circle at 11% 72%, #ffffff80 0 .5px, transparent 1px),
+    radial-gradient(circle at 83% 39%, #fff8e8b0 0 1.2px, #d9c7f52b 1.5px, transparent 4px),
+    radial-gradient(ellipse at 48% 45%, #3d29451c, transparent 67%);
+  background-size: 211px 197px, 293px 271px, 367px 313px, 443px 389px, 137px 173px, 617px 503px, 100% 100%;
+  background-position: 0 0, 41px 67px, 121px 29px, 53px 139px, 17px 91px, 83px 47px, center;
+  background-repeat: repeat, repeat, repeat, repeat, repeat, repeat, no-repeat;
 }
 
-.gallery-stage::before,
-.gallery-stage::after {
+.site-header { background: #08090de6; color: #f4eef9; backdrop-filter: blur(12px); }
+.site-header .header-inner { border-color: #e2d1f126; }
+.site-header .brand { color: #fff8f2; }
+.site-header .brand-flower,
+.site-header .brand-period,
+.site-header .header-github span { color: #cbb2fa; }
+.site-header .nav-link { color: #c5bccd; }
+.site-header .nav-link:hover,
+.site-header .nav-link.is-active { color: #eadbff; }
+.site-header .nav-link::after { background: #cbb2fa; }
+.site-header .header-github { border-color: #dec9f43b; }
+.site-header .header-github:hover { background: #c5a9e51c; border-color: #cbb2fa; }
+
+.gallery-planet {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: gallery-planet-float 12s ease-in-out infinite;
+}
+
+.gallery-planet::before,
+.gallery-planet::after {
   content: "";
   position: absolute;
   left: 50%;
@@ -67,7 +81,7 @@ body::before {
   opacity: .76;
 }
 
-.gallery-stage::before { z-index: 0; }
+.gallery-planet::before { z-index: 0; }
 
 .gallery-stage-sphere {
   position: absolute;
@@ -92,10 +106,9 @@ body::before {
     inset 13px 10px 30px #fffaf2a3,
     0 0 38px #cab8dc44;
   opacity: .94;
-  animation: gallery-stage-float 7.5s ease-in-out infinite;
 }
 
-.gallery-stage::after {
+.gallery-planet::after {
   z-index: 2;
   clip-path: inset(50% 0 0 0);
   pointer-events: none;
@@ -121,9 +134,13 @@ body::before {
 .gallery-stage-fold-back { z-index: 0; }
 .gallery-stage-fold { z-index: 3; clip-path: inset(50% 0 0 0); }
 
-@keyframes gallery-stage-float {
-  0%, 100% { transform: translate(-50%, -50%) translateY(var(--gallery-stage-shift, 0px)); }
-  50% { transform: translate(-50%, -50%) translateY(calc(var(--gallery-stage-shift, 0px) - 12px)); }
+@keyframes gallery-planet-float {
+  0%, 100% { transform: translate3d(-2px, 5px, 0); }
+  50% { transform: translate3d(2px, -5px, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gallery-planet { animation: none; }
 }
 
 .exhibition .orbit-viewport {
@@ -198,8 +215,8 @@ body::before {
     background-size: 280px 280px, 390px 390px, 500px 500px, 36px 31px, 30px 26px, 32px 28px, 28px 24px;
     background-position: 0 0, 76px 100px, 150px 34px, 7% 12%, 80% 25%, 24% 69%, 86% 77%;
   }
-  .gallery-stage::before,
-  .gallery-stage::after {
+  .gallery-planet::before,
+  .gallery-planet::after {
     width: 170vw;
     height: 72vw;
   }

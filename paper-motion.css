@@ -16,7 +16,7 @@
   width: var(--paper-ribbon-width);
   margin: 0 auto;
   padding-inline: var(--paper-ribbon-padding);
-  color: var(--ink);
+  color: #f5effa;
   transform-origin: 50% 50%;
   transform-style: flat;
   transition: none;
@@ -30,6 +30,7 @@
   inset: -.75px 0;
   z-index: -2;
   pointer-events: none;
+  opacity: .32;
   background-color: #f6ecdf;
   background-image:
     linear-gradient(130deg, #f4ddd92b, #fff8ea08 43%, #e9d9f048 100%),
@@ -38,8 +39,8 @@
   background-position: center, center top;
   background-repeat: no-repeat, repeat-y;
   background-blend-mode: normal, multiply;
-  border-inline: 1px solid #e0cbd1;
-  box-shadow: -6px 0 16px #1f132b36, 6px 0 16px #1f132b36;
+  border-inline: 1px solid #ead9f1;
+  box-shadow: -6px 0 16px #00000040, 6px 0 16px #00000040;
 }
 
 .paper-ribbon-sheet.reflection-journal,
@@ -59,14 +60,33 @@
 
 .paper-ribbon-sheet .section-heading h2,
 .paper-ribbon-sheet.about h2 {
-  color: var(--ink);
-  text-shadow: none;
+  color: #fff8f1;
+  text-shadow: 0 2px 12px #06040bb3;
 }
 
 .paper-ribbon-sheet .section-heading h2 .heading-note {
-  color: var(--purple);
+  color: #dbc8fb;
   opacity: 1;
 }
+
+.paper-ribbon-sheet .section-heading .section-kicker { color: #dfd1f4; }
+.paper-ribbon-sheet .section-heading .section-description,
+.paper-ribbon-sheet .reflection-heading > div > p:last-child,
+.paper-ribbon-sheet .about-copy p:not(.section-kicker),
+.paper-ribbon-sheet .reflection-stat { color: #e0d7e6; }
+.paper-ribbon-sheet .reflection-stat strong,
+.paper-ribbon-sheet .about-copy > .section-kicker,
+.paper-ribbon-sheet .about-copy > .text-link,
+.paper-ribbon-sheet .about-signature { color: #e0c9ff; }
+.paper-ribbon-sheet .archive-panel,
+.paper-ribbon-sheet .reflection-paper,
+.paper-ribbon-sheet .spiral-layout { color: var(--ink); }
+.paper-ribbon-sheet .featured-index-top,
+.paper-ribbon-sheet .featured-index-foot,
+.paper-ribbon-sheet .featured-choice > span:first-child { color: #ddd2e6; }
+.paper-ribbon-sheet .featured-choice:hover > span:first-child,
+.paper-ribbon-sheet .featured-choice[aria-pressed="true"] > span:first-child { color: var(--purple-dark); }
+.paper-ribbon-sheet .featurearrows button { color: #e0c9ff; }
 
 .paper-ribbon-sheet.exhibition { padding-block-start: 44px; }
 .paper-ribbon-sheet.collection-section { padding-block-start: 48px; }
@@ -121,6 +141,7 @@
   overflow: visible;
 }
 
+.paper-ribbon-joint { opacity: .32; }
 .paper-ribbon-joint-body { stroke: none; }
 .paper-ribbon-joint-texture { opacity: .65; stroke: none; }
 .paper-ribbon-joint-crease {

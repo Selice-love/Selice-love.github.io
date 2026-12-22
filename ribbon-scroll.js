@@ -58,11 +58,14 @@ function initializePaperRibbon() {
 
     toggle.addEventListener('click', () => setFlat(sheet, openSheet !== sheet));
     section.addEventListener('click', event => {
-      if (event.defaultPrevented || event.target.closest('.paper-ribbon-toggle')) return;
+      if (event.defaultPrevented || event.target.closest('.paper-ribbon-toggle, .layout-press-track')) return;
       // Controls keep their own click actions; the sheet settles beneath them.
       if (openSheet !== sheet) setFlat(sheet, true);
     });
     section.addEventListener('focusin', event => {
+      // The press has its own scroll viewport; focusing its controls must not
+      // reproject that viewport while the visitor is turning a page.
+      if (event.target.closest('.layout-press-track')) return;
       if (event.target === toggle || !event.target.matches(':focus-visible')) return;
       setFlat(sheet, true, true);
     });
@@ -128,7 +131,7 @@ function initializePaperRibbon() {
   }
 
   function poseFor(sheet, bounds, viewportHeight, viewerCenter) {
-    if (reducedMotion.matches) return { pitch: 0, yaw: 0, depth: 0, scale: 1, perspective: 1500 };
+    if (reducedMotion.matches) return { pitch: 0, yaw: 0, depth: 0, scale: 1, lift: 0, perspective: 1500 };
     const distance = bounds.top + bounds.height / 2 - viewerCenter;
     // A long archive stays near the viewer while reading its interior, then
     // bends at each end as the preceding or following chapter comes into view.
@@ -141,11 +144,19 @@ function initializePaperRibbon() {
     const mobile = window.innerWidth <= 760;
     const heroOpening = sheet.index === 0 ? clamp(1 - window.scrollY / (viewportHeight * .36), 0, 1) : 0;
     const remaining = (1 - sheet.blend) * (1 - heroOpening);
+
+    // Sheets that have scrolled past the viewer roll away like a paper scroll:
+    // they recede in depth, shrink under true perspective, tilt back and rise
+    // slightly. `past` grows smoothly from 0 to 1 only for the upper section.
+    const past = progress < 0 ? Math.pow(-progress, 1.25) : 0;
+    const depthUnit = mobile ? 150 : 300;
+
     return {
-      pitch: -progress * (mobile ? 27 : 36) * tallness * remaining,
-      yaw: progress * (mobile ? 2 : 3.4) * tallness * remaining,
-      depth: -(18 + (mobile ? 130 : 245) * bend) * remaining,
-      scale: 1 - (.02 + .065 * bend) * remaining,
+      pitch: (-progress * (mobile ? 30 : 38) * tallness - past * 10) * remaining,
+      yaw: (progress * (mobile ? 2 : 3.4) * tallness + past * 2.4) * remaining,
+      depth: (-(18 + depthUnit * bend) - past * (mobile ? 190 : 340)) * remaining,
+      scale: 1 - ((.02 + .055 * bend) + past * .13) * remaining,
+      lift: past * (mobile ? 26 : 52) * remaining,
       perspective: Math.max(mobile ? 1100 : 1500, bounds.height * 1.32)
     };
   }
@@ -162,7 +173,7 @@ function initializePaperRibbon() {
       const localY = y * pose.scale;
       const rotatedX = localX * cosY;
       const rotatedZ = -localX * sinY;
-      const screenY = localY * cosX - rotatedZ * sinX;
+      const screenY = localY * cosX - rotatedZ * sinX + (pose.lift || 0);
       const screenZ = localY * sinX + rotatedZ * cosX + pose.depth;
       const distance = pose.perspective / (pose.perspective - screenZ);
       return { x: centerX + rotatedX * distance, y: centerY + screenY * distance };
@@ -221,9 +232,10 @@ function initializePaperRibbon() {
       if (updateBlend(sheet, now)) animating = true;
       const bounds = measurements[index];
       const pose = poseFor(sheet, bounds, viewportHeight, viewerCenter);
-      const transform = pose.scale === 1
+      const isFlatPose = pose.scale === 1 && pose.depth === 0 && pose.pitch === 0 && pose.yaw === 0 && !pose.lift;
+      const transform = isFlatPose
         ? 'none'
-        : `perspective(${pose.perspective.toFixed(1)}px) translateZ(${pose.depth.toFixed(2)}px) rotateX(${pose.pitch.toFixed(3)}deg) rotateY(${pose.yaw.toFixed(3)}deg) scale(${pose.scale.toFixed(5)})`;
+        : `perspective(${pose.perspective.toFixed(1)}px) translate3d(0, ${(pose.lift || 0).toFixed(2)}px, ${pose.depth.toFixed(2)}px) rotateX(${pose.pitch.toFixed(3)}deg) rotateY(${pose.yaw.toFixed(3)}deg) scale(${pose.scale.toFixed(5)})`;
       if (sheet.transform !== transform) {
         sheet.section.style.transform = transform;
         sheet.transform = transform;
